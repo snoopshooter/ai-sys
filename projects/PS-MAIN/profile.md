@@ -25,7 +25,7 @@ purpose: Facts and parameters for PS-MAIN (K§14.2). Principal fills in; no rule
 - Acceptance-rate target per agency: _to set after T-0001 research_
 
 ## Agencies
-_Not chosen yet — Principal asked for research (DR-0003). Candidates and policy facts come from PS-MAIN-T-0001; the Principal selects; then each selected agency's FACTS must be VERIFIED before any submission (DC-PS§3.3)._
+_Not chosen yet — Principal asked for research (DR-0003). Candidates and policy facts come from PS-MAIN-T-0001, eligibility and payouts for a Ukraine-resident contributor from PS-MAIN-T-0003; the Principal selects; then each selected agency's FACTS must be VERIFIED before any submission (DC-PS§3.3)._
 
 | Agency | Account reference (secret://…) | Status | FACTS verified? |
 |---|---|---|---|
@@ -37,7 +37,8 @@ _Not chosen yet — Principal asked for research (DR-0003). Candidates and polic
 ## Generation tools
 | Tool | Plan | Licence FACT ID | Mode | Notes |
 |---|---|---|---|---|
-| ChatGPT image generation (OpenAI) | ChatGPT Plus | PS-TOOL-LIC-chatgpt — UNVERIFIED (task PS-MAIN-T-0002) | manual: Principal generates in ChatGPT and saves files to media/01-generated | A ChatGPT Plus subscription is a chat product, not API access; automated generation would need separately billed API use — decide after T-0002 |
+| Image-generation API — provider TBD | paid API within USD 100/month (DR-0007) | PS-TOOL-LIC-<api> — UNVERIFIED (task PS-MAIN-T-0004) | **automated** (DR-0008): Operator runs generation under R1 manifests, files land in media/01-generated | Principal chooses the provider from T-0004's comparison |
+| ChatGPT image generation (OpenAI) | ChatGPT Plus | PS-TOOL-LIC-chatgpt — UNVERIFIED (task PS-MAIN-T-0002) | optional, manual prompt prototyping only | Not used for production batches |
 
 ## Parameters (DC-PS §4)
 - Batch size: 20–50 images (pilot)
@@ -48,11 +49,11 @@ _Not chosen yet — Principal asked for research (DR-0003). Candidates and polic
 - Metadata languages: English
 
 ## Budget
-- AI tools: USD 100 / month — scope pending Q-0002 (does it include the ChatGPT Plus subscription?)
+- AI tools: USD 100 / month on top of existing subscriptions (ChatGPT Plus, Claude) — DR-0007. Ceiling for paid API automation and other tools.
 
 ## Model overrides (L7 §1)
 - A2 external auditor: OpenAI (Principal pastes A2 packets into ChatGPT) — DR-0004
 
 ## Principal preferences
 - Digest cadence: daily, 18:00 Kyiv time
-- Country of residence (for contributor eligibility, payouts, tax forms): pending Q-0001
+- Country of tax residence: Ukraine — DR-0006 (drives agency eligibility, payout methods and tax forms; researched in PS-MAIN-T-0003)
