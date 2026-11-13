@@ -32,5 +32,5 @@ purpose: System-level facts and parameters for the Root Orchestrator (K§14.2, L
 - Monthly AI budget, whole system: <…>
 
 ## Accounts (references only — L5§6)
-- GitHub repository: <owner>/ai-agents-system
+- GitHub repository: snoopshooter/ai-sys (private)
 - Google Drive media root: <folder link or ID>
