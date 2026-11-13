@@ -15,3 +15,6 @@ purpose: Every answered question and ruling as a Decision Record with impact lev
 |---|---|---|---|---|---|---|---|---|---|---|
 | DR-0001 | 2026-11-13 | — | Adopt governance kit v1.0.0 as proposed? | (pending Principal) | C | system | Principal | K§3.1 | — | OPEN |
 | DR-0002 | 2026-11-13 | — | Where is the canonical knowledge base? | Private GitHub repository (governance, registers, all text work); Google Drive for large media only; local = working clones | S | system | Principal | L3§7.3 | — | DECIDED |
+| DR-0003 | 2026-11-14 | — | Pilot project and its profile basics | Photostock pilot PS-MAIN; agencies to be researched before choosing; generator: ChatGPT Plus; niches: any; AI tools budget USD 100/month | S | project PS-MAIN | Principal | DC-PS§4.1 | — | DECIDED |
+| DR-0004 | 2026-11-14 | — | Default A2 external audit provider | OpenAI (ChatGPT) | S | system | Principal | L7§1.1 | — | DECIDED |
+| DR-0005 | 2026-11-14 | — | Google Drive media storage | Create "AI Agents System/<PRJ>/media" with stage folders 01-generated … 04-submitted | S | system | Principal | L3§7.3 | — | DECIDED |

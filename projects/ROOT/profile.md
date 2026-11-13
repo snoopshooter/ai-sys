@@ -28,9 +28,9 @@ purpose: System-level facts and parameters for the Root Orchestrator (K§14.2, L
 
 ## Defaults
 - Digest cadence: daily, 18:00 Kyiv time (Europe/Kiev).
-- A2 provider: <Gemini | OpenAI> — choose one as default.
+- A2 provider: OpenAI (ChatGPT; packets pasted by the Principal) — DR-0004.
 - Monthly AI budget, whole system: <…>
 
 ## Accounts (references only — L5§6)
 - GitHub repository: snoopshooter/ai-sys (private)
-- Google Drive media root: <folder link or ID>
+- Google Drive media root: [AI Agents System](https://drive.google.com/drive/folders/1VEHu0eOwc-2j0ZP-K5RXjFkQYXkXcA-g) (folder ID 1VEHu0eOwc-2j0ZP-K5RXjFkQYXkXcA-g)
