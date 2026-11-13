@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-2]
 applies_to: [execution, research]
 risk: R1
-status: proposed
+status: ratified
 purpose: Group keywords by intent into one-URL-per-intent rows, avoid cannibalisation, prioritise and schedule.
 ---
 # RS-WP-03 — Keyword & Content Plan

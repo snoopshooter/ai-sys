@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, L5, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Decide whether an app is needed, compare candidates on cost, data access and performance, install safely.
 ---
 # RS-SH-08 — App Evaluation & Integration

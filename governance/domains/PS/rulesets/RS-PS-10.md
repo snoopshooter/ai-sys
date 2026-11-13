@@ -7,7 +7,7 @@ domain: PS
 depends: [L4]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Measure acceptance, downloads, RPI and cost by niche, age, agency and tool; decide what to scale and stop.
 ---
 # RS-PS-10 — Portfolio Performance Review

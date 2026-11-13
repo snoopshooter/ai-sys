@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-constitution
 domain: PS
 depends: [K]
-status: proposed
+status: ratified
 purpose: Mission, pipeline, invariants, parameters, risk map and facts for AI-assisted stock image production and submission.
 ---
 # DC-PS — Photostock Domain Constitution

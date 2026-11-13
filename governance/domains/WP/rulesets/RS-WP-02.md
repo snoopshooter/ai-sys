@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-1, L5, L6, RS-CORE-08]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Choose hosting, theme and a minimal vetted plugin set; plan configuration; write setup manifests.
 ---
 # RS-WP-02 — Stack Setup

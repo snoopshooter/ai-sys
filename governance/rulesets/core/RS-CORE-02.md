@@ -7,7 +7,7 @@ domain: CORE
 depends: [L3, L4, L6]
 applies_to: [execution]
 risk: R0
-status: proposed
+status: ratified
 purpose: Self-check against criteria, rule set and L6, then submit an OUTPUT packet with an honest Output Report.
 ---
 # RS-CORE-02 — Output Submission & Self-check

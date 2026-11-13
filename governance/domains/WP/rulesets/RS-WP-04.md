@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-2, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Specify reader, intent, winning angle, outline, facts to verify, original elements and links for one article.
 ---
 # RS-WP-04 — Content Brief

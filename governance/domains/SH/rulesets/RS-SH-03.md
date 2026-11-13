@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, DL-SH-2, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Create complete, import-ready product listings where every claim traces to supplier facts or samples.
 ---
 # RS-SH-03 — Product Listing Creation

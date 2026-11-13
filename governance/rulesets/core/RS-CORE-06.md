@@ -7,7 +7,7 @@ domain: CORE
 depends: [L1, L4, L6]
 applies_to: [execution]
 risk: R3
-status: proposed
+status: ratified
 purpose: Check the whole governance set for contradictions, gaps, vagueness, duplication, embedded facts and size.
 ---
 # RS-CORE-06 — Governance Consistency Audit

@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-2, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Write one sourced, reader-first article with SEO fields, alt texts and disclosure, ready for audit.
 ---
 # RS-WP-05 — Article Writing

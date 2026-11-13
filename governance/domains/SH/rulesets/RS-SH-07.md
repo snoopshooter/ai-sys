@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, DL-SH-2, L5]
 applies_to: [execution]
 risk: R3
-status: proposed
+status: ratified
 purpose: Justify every price/discount/inventory change with margin and compliance evidence, and gate it by threshold.
 ---
 # RS-SH-07 — Pricing, Discounts & Inventory Changes

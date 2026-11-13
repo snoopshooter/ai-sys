@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1, L5, L6]
 applies_to: [execution, operator]
 risk: R1
-status: proposed
+status: ratified
 purpose: Produce images from an accepted prompt batch with full provenance and reconciled counts.
 ---
 # RS-PS-04 — Generation Run

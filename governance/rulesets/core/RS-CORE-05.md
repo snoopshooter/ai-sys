@@ -7,7 +7,7 @@ domain: CORE
 depends: [L1, L2]
 applies_to: [orchestrator, execution, arbitration]
 risk: R3
-status: proposed
+status: ratified
 purpose: Draft precise amendments and recompile the governance set into new versions with diff, changelog and clean lint.
 ---
 # RS-CORE-05 — Amendment & Recompilation

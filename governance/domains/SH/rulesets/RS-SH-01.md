@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, DL-SH-2, L5, RS-CORE-08]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Positioning, plan, markets, payments, shipping, taxes, theme, minimal apps, policies list, launch checklist, manifests.
 ---
 # RS-SH-01 — Store Strategy & Setup

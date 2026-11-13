@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-2, L5, RS-CORE-08]
 applies_to: [execution]
 risk: R3
-status: proposed
+status: ratified
 purpose: Assemble a fully passed per-agency package and the Action Manifest for an Operator upload within quotas.
 ---
 # RS-PS-08 — Submission Package & Upload

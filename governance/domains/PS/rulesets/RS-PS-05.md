@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1, L4, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Inspect every image at full resolution, keep/fix/discard with reason codes, enforce similarity limits, rank keepers.
 ---
 # RS-PS-05 — Curation & Visual QC

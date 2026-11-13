@@ -7,7 +7,7 @@ domain: CORE
 depends: [L1, L3, L4]
 applies_to: [orchestrator, execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Find past work affected by a MAJOR rule change via stamps, check it against the delta, and remediate.
 ---
 # RS-CORE-07 — Retroactive Compliance Sweep

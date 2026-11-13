@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-constitution
 domain: SH
 depends: [K]
-status: proposed
+status: ratified
 purpose: Mission, pipeline, invariants, parameters, risk map and facts for building and operating Shopify stores.
 ---
 # DC-SH — Shopify Domain Constitution

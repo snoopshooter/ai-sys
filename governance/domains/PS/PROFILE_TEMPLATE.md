@@ -4,7 +4,7 @@ title: Project Profile Template — Photostock
 version: 1.0.0
 level: profile-template
 domain: PS
-status: proposed
+status: ratified
 purpose: Copy to /projects/<PRJ>/profile.md and fill in. Facts and parameters only — no rules.
 ---
 # Project Profile — Photostock — <PRJ code, e.g. PS-MAIN>

@@ -5,7 +5,7 @@ version: 1.0.0
 level: protocol
 domain: CORE
 depends: [K, L2]
-status: proposed
+status: ratified
 purpose: How a working chat explores and tests hypotheses, including the Assumption Lane; its output is never a deliverable.
 ---
 # P-WORK — Working Chat Protocol

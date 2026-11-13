@@ -5,7 +5,7 @@ version: 1.0.0
 level: protocol
 domain: CORE
 depends: [K, L5]
-status: proposed
+status: ratified
 purpose: How an operator agent verifies and executes an approved Action Manifest on external systems, stops safely and logs.
 ---
 # P-OPS — Operator Protocol

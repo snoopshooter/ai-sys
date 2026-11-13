@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-constitution
 domain: WP
 depends: [K]
-status: proposed
+status: ratified
 purpose: Mission, pipeline, invariants, parameters, risk map and facts for building and operating WordPress sites.
 ---
 # DC-WP — WordPress Domain Constitution

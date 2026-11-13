@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Turn a chosen theme into a varied, buyer-oriented shot list within similarity limits.
 ---
 # RS-PS-02 — Concept & Shot List

@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-1, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Implement the minimal secure code change in a child theme or site plugin, tested on staging, with deploy manifest.
 ---
 # RS-WP-08 — Custom Code

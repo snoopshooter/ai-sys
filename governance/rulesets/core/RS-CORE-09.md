@@ -7,7 +7,7 @@ domain: CORE
 depends: [L5]
 applies_to: [orchestrator, operator, execution]
 risk: R3
-status: proposed
+status: ratified
 purpose: Stop, contain, notify, recover and learn from incidents; fix the rule that failed.
 ---
 # RS-CORE-09 — Incident Response & Rollback

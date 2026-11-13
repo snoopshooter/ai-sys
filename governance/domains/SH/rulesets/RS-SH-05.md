@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Change the theme on a duplicate, settings-first, test key flows, then publish via manifest with rollback.
 ---
 # RS-SH-05 — Theme Customisation

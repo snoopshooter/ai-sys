@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-2]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Check on-page SEO per URL and produce an exact internal-link change list so no page is orphaned.
 ---
 # RS-WP-06 — On-page SEO & Internal Linking

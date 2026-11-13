@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-2, L6]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Write truthful titles, ordered relevant keywords, categories and AI flags; export per-agency CSV in verified format.
 ---
 # RS-PS-07 — Metadata Authoring

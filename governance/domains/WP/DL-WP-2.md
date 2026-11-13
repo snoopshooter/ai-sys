@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: WP
 depends: [L6]
-status: proposed
+status: ratified
 purpose: Reader-first content, honest expertise, SEO hygiene, monetisation disclosure, publishing and media rules.
 ---
 # DL-WP-2 — Content, SEO & Publishing

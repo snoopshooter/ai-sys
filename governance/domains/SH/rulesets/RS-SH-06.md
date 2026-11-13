@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, L5, RS-CORE-08]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Derive an exact before/after diff from a fresh export, validate it, and wrap it in a canaried manifest.
 ---
 # RS-SH-06 — Bulk Catalog Operations

@@ -7,7 +7,7 @@ domain: CORE
 depends: [L1, L3, L5, L6]
 applies_to: [orchestrator, execution, research]
 risk: R2
-status: proposed
+status: ratified
 purpose: Add a new project to an existing domain, or a whole new domain (e.g. Etsy, Amazon KDP), safely.
 ---
 # RS-CORE-10 — Domain & Project Onboarding

@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-2, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Define audience, topical map, page types, URL scheme, navigation, trust/legal pages and KPIs for a site.
 ---
 # RS-WP-01 — Site Strategy & Information Architecture
