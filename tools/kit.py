@@ -269,9 +269,11 @@ def cmd_index(_args) -> int:
                   "|---|---|---|---|---|---|---|"]
         for d in group:
             total += d.size if lvl in GOVERNED else 0
+            # registers are live data: their size changes with every entry, so it is not indexed
+            kb = "—" if lvl == "register" else f"{d.size/1000:.1f}"
             lines.append(f"| {d.id} | {d.meta.get('title','')} | {d.version} | "
                          f"{d.meta.get('status','')} | {', '.join(d.depends)} | "
-                         f"{d.size/1000:.1f} | {d.meta.get('purpose','')} |")
+                         f"{kb} | {d.meta.get('purpose','')} |")
         lines.append("")
     lines.append(f"Total governed text: {total/1000:.1f} KB")
     (GOV / "INDEX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
