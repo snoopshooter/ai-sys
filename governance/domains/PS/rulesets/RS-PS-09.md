@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-2, L4]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Record agency verdicts, map rejections to pipeline stages and clauses, and fix causes at the highest level.
 ---
 # RS-PS-09 — Review Results & Rejection Analysis

@@ -7,7 +7,7 @@ domain: CORE
 depends: [L4, L6, L7]
 applies_to: [orchestrator, execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Assemble a clean audit packet for a model from another provider and reconcile its verdict with A1.
 ---
 # RS-CORE-04 — A2 External Audit

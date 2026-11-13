@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1, L6]
 applies_to: [execution, research]
 risk: R1
-status: proposed
+status: ratified
 purpose: Find concept clusters with buyer demand, manageable competition and low IP risk.
 ---
 # RS-PS-01 — Demand & Niche Research

@@ -7,7 +7,7 @@ domain: CORE
 depends: [L5, L6]
 applies_to: [execution, operator]
 risk: R2
-status: proposed
+status: ratified
 purpose: Turn accepted artifacts into an exact, verifiable, reversible list of external actions with gate and checksum.
 ---
 # RS-CORE-08 — Action Manifest Authoring

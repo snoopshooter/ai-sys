@@ -5,7 +5,7 @@ version: 1.0.0
 level: protocol
 domain: CORE
 depends: [K, L2, L3, L4, L5]
-status: proposed
+status: ratified
 purpose: How Root, Project and Stream orchestrators plan, brief, route, answer, accept, file, report and hand over.
 ---
 # P-ORCH — Orchestrator Protocol

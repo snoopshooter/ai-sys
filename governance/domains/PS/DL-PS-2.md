@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: PS
 depends: [L5, L6]
-status: proposed
+status: ratified
 purpose: Title and keyword rules, submission gates and pacing, AI disclosure, account-standing thresholds, resubmission.
 ---
 # DL-PS-2 — Metadata, Submission & Account Standing

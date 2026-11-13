@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Write one clean, tool-valid prompt per shot variant, free of protected names, with a pilot for new tools or themes.
 ---
 # RS-PS-03 — Prompt Batch Engineering

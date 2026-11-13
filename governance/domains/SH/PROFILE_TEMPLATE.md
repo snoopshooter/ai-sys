@@ -4,7 +4,7 @@ title: Project Profile Template — Shopify
 version: 1.0.0
 level: profile-template
 domain: SH
-status: proposed
+status: ratified
 purpose: Copy to /projects/<PRJ>/profile.md and fill in. Facts and parameters only — no rules.
 ---
 # Project Profile — Shopify — <PRJ code, e.g. SH-HOME>

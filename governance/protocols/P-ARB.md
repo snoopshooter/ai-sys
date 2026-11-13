@@ -5,7 +5,7 @@ version: 1.0.0
 level: protocol
 domain: CORE
 depends: [K, L1, L2]
-status: proposed
+status: ratified
 purpose: How an arbitration chat resolves a conflict with a reasoned ruling and the exact amendments that prevent recurrence.
 ---
 # P-ARB — Arbitration Protocol

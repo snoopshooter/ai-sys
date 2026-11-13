@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-1, L5]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Weekly inventory, update classification, staged rollout, smoke tests, and user/backup checks.
 ---
 # RS-WP-09 — Maintenance

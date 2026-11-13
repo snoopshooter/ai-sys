@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: PS
 depends: [L6]
-status: proposed
+status: ratified
 purpose: Prompt hygiene, content restrictions, visual QC checklist, similarity limits, technical prep and curation records.
 ---
 # DL-PS-1 — Image Production & Quality Control

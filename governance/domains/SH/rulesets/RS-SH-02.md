@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-2, L6]
 applies_to: [execution, research]
 risk: R1
-status: proposed
+status: ratified
 purpose: Score candidate products on demand, landed-cost margin, supplier reliability, compliance and IP risk.
 ---
 # RS-SH-02 — Product Research & Sourcing

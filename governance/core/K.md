@@ -5,7 +5,7 @@ version: 1.0.0
 level: kernel
 domain: CORE
 depends: []
-status: proposed
+status: ratified
 purpose: Single source of truth for every chat and agent; all other governance derives from it.
 ---
 # K — System Constitution (Kernel)

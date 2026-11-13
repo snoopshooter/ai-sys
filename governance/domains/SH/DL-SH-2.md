@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: SH
 depends: [L5, L6]
-status: proposed
+status: ratified
 purpose: Truthful selling, honest pricing and urgency, regulated categories, policies, consent and platform standing.
 ---
 # DL-SH-2 — Commerce Compliance & Customer Trust

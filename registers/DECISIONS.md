@@ -13,7 +13,7 @@ purpose: Every answered question and ruling as a Decision Record with impact lev
 
 | DR | Date | Q / AR | Question | Answer | Level | Scope | Decided by | Citations | AM | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| DR-0001 | 2026-11-13 | — | Adopt governance kit v1.0.0 as proposed? | (pending Principal) | C | system | Principal | K§3.1 | — | OPEN |
+| DR-0001 | 2026-11-13 | — | Adopt governance kit v1.0.0 as proposed? | Ratified as proposed — by merging the ratification pull request | C | system | Principal | K§3.1, L1§5.3 | — | DECIDED on merge |
 | DR-0002 | 2026-11-13 | — | Where is the canonical knowledge base? | Private GitHub repository (governance, registers, all text work); Google Drive for large media only; local = working clones | S | system | Principal | L3§7.3 | — | DECIDED |
 | DR-0003 | 2026-11-14 | — | Pilot project and its profile basics | Photostock pilot PS-MAIN; agencies to be researched before choosing; generator: ChatGPT Plus; niches: any; AI tools budget USD 100/month | S | project PS-MAIN | Principal | DC-PS§4.1 | — | DECIDED |
 | DR-0004 | 2026-11-14 | — | Default A2 external audit provider | OpenAI (ChatGPT) | S | system | Principal | L7§1.1 | — | DECIDED |

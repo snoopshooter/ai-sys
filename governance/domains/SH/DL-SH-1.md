@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: SH
 depends: [L5]
-status: proposed
+status: ratified
 purpose: Catalog data standard, safe bulk changes, price and inventory controls, theme workflow and app vetting.
 ---
 # DL-SH-1 — Store Operations & Catalog Integrity

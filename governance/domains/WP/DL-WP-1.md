@@ -5,7 +5,7 @@ version: 1.0.0
 level: domain-law
 domain: WP
 depends: [L5]
-status: proposed
+status: ratified
 purpose: Backups, staging, update policy, code standards, smoke tests and the security baseline for WordPress sites.
 ---
 # DL-WP-1 — Site Operations & Change Safety

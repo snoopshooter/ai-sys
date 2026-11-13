@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-1, DL-WP-2, L5, RS-CORE-08]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Turn accepted articles into a draft-first REST API publishing manifest with per-URL verification and rollback.
 ---
 # RS-WP-07 — Publishing via API

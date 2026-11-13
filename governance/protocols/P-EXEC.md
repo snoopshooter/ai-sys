@@ -5,7 +5,7 @@ version: 1.0.0
 level: protocol
 domain: CORE
 depends: [K, L2, L3, L4]
-status: proposed
+status: ratified
 purpose: How an execution chat checks in, asks, works, submits, revises and audits — one task, one deliverable.
 ---
 # P-EXEC — Execution Protocol

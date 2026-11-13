@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-2, L6]
 applies_to: [execution]
 risk: R3
-status: proposed
+status: ratified
 purpose: Draft policies from verified market facts and real operations, map every requirement, flag points for lawyers.
 ---
 # RS-SH-09 — Store Policies & Legal Pages

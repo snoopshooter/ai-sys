@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1]
 applies_to: [execution]
 risk: R2
-status: proposed
+status: ratified
 purpose: Design collections, menus, filters and search so every product is reachable in three clicks.
 ---
 # RS-SH-04 — Collections, Navigation & Search

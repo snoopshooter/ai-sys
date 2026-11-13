@@ -7,7 +7,7 @@ domain: WP
 depends: [DL-WP-1, DL-WP-2, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Audit technical SEO, performance, security, content, compliance and accessibility; output a prioritised fix list.
 ---
 # RS-WP-10 — Site Audit

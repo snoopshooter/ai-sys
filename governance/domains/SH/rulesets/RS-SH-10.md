@@ -7,7 +7,7 @@ domain: SH
 depends: [DL-SH-1, DL-SH-2, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Analyse the funnel, speed, UX, catalog, trust and compliance; produce a ranked, testable hypothesis backlog.
 ---
 # RS-SH-10 — Store Audit & CRO
