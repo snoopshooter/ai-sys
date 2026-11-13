@@ -1,0 +1,7 @@
+# Governance changes need the Principal's review (ratification = merge, L1§3).
+# Enforced only when branch protection with "Require review from Code Owners" is on.
+/governance/   @OWNER
+/registers/    @OWNER
+/.github/      @OWNER
+/CLAUDE.md     @OWNER
+/.claude/      @OWNER

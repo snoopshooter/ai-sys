@@ -1,0 +1,32 @@
+# Secrets — never commit (L5§6). Credentials live in the runtime and are referenced as secret://…
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+
+# Large media live in Google Drive, not Git (projects/ROOT/profile.md)
+projects/*/media/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.psd
+*.zip
+
+# Local build output
+/tmp/
+pack_*.md
+a2_*.md
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

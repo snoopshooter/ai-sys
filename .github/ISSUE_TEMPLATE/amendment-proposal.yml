@@ -1,0 +1,45 @@
+name: Amendment proposal
+description: Propose a change to K, a DC, a law, a protocol or a rule set (L1§2, RS-CORE-05§4).
+title: "[AM] <DOC>§<n>: <short change>"
+labels: ["amendment"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Target clause and current version
+      placeholder: RS-PS-07§2.1 @1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Impact level
+      options: ["I — rule set / protocol", "Lw — law", "C — constitution"]
+    validations:
+      required: true
+  - type: dropdown
+    id: bump
+    attributes:
+      label: Version bump
+      options: ["PATCH — wording only", "MINOR — new or clarified, past work stays valid", "MAJOR — past work may become non-compliant"]
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      render: markdown
+  - type: textarea
+    id: new
+    attributes:
+      label: New text (exact)
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason and origin
+      description: DR-… / AR-… / hotspot / task …
+    validations:
+      required: true

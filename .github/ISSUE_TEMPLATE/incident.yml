@@ -1,0 +1,31 @@
+name: Incident
+description: Unintended external change, data exposure, account warning, outage or spend overrun (L5§9, RS-CORE-09).
+title: "[INCIDENT] <project>: <what happened>"
+labels: ["incident", "risk:R3"]
+body:
+  - type: markdown
+    attributes:
+      value: "First: halt Operator runs in the project and rotate any exposed secret (RS-CORE-09§2). Never paste the secret here."
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      placeholder: SH-HOME
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, impact, current state
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: Actions already taken (manifest / run IDs)
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision needed from the Principal
+    validations:
+      required: true

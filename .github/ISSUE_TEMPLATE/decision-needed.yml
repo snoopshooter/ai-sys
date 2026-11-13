@@ -1,0 +1,37 @@
+name: Decision needed (QBATCH)
+description: A question governance does not settle, escalated to the Principal (L2§3.2).
+title: "[Q] <task-id>: <short question>"
+labels: ["decision-needed"]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task / project
+      placeholder: PS-MAIN-T-0007
+    validations:
+      required: true
+  - type: textarea
+    id: qbatch
+    attributes:
+      label: Question batch
+      description: Paste the QBATCH packet — each question with context, options, recommended answer, impact level, what is blocked, source (L2§2).
+      render: markdown
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Highest predicted impact level
+      options: ["S — this task", "I — rule set / protocol", "Lw — law", "C — constitution"]
+    validations:
+      required: true
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: Blocks R2/R3 work right now?
+      options: ["No — next digest is fine", "Yes — answer today"]
+  - type: textarea
+    id: checked
+    attributes:
+      label: Governance already checked
+      description: Clauses and DECISIONS rows the orchestrator checked before escalating (L2§3.1).

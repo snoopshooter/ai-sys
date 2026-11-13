@@ -1,0 +1,34 @@
+name: Arbitration case
+description: A conflict the orchestrator cannot resolve by citation (L2§6.3, P-ARB§2).
+title: "[AR] <one-sentence question>"
+labels: ["arbitration"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question to decide (one sentence)
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Conflict type
+      options: ["rule × rule", "rule × brief", "rule × fact", "auditor × executor", "artifact × artifact"]
+    validations:
+      required: true
+  - type: textarea
+    id: texts
+    attributes:
+      label: Texts in conflict (full clauses with versions)
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: positions
+    attributes:
+      label: Positions with citations
+      description: Party A / Party B
+  - type: textarea
+    id: involved
+    attributes:
+      label: Artifacts, tasks, DRs and FACTS involved
