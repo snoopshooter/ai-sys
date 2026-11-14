@@ -372,6 +372,8 @@ def cmd_pack(args) -> int:
     if args.type == "audit-a2":
         parts.append("# A2 EXTERNAL AUDIT PACKET\n\n## Instructions\n\n" +
                      code_block_in_section(docs["RS-CORE-04"], "4"))
+        if args.note:
+            parts.append("## Project-specific instructions\n\n" + Path(args.note).read_text(encoding="utf-8"))
     else:
         parts.append(f"# LOAD-SET — {args.type}" + (f" — {args.ruleset}" if args.ruleset else ""))
     parts.append(f"stamp: {stamp}\ngenerated: {dt.datetime.now().isoformat(timespec='minutes')}")
@@ -385,7 +387,7 @@ def cmd_pack(args) -> int:
         parts.append(f"<!-- DOC {i}@{docs[i].version} ({rel(docs[i].path)}) -->\n{docs[i].body.strip()}")
     if args.type == "audit-a2":
         parts.append("## AUDIT FORMAT (reply in this format)\n\n```\n" +
-                     code_block_in_section(docs["RS-CORE-03"], "4") + "\n```")
+                     code_block_in_section(docs["RS-CORE-03"], "4").replace(" A1 ===", " A2 ===", 1) + "\n```")
     else:
         parts += [f"## {lbl}\n\n{p.read_text(encoding='utf-8')}" for lbl, p in files]
     out = "\n\n---\n\n".join(parts) + "\n"
@@ -533,6 +535,7 @@ def main() -> int:
     p.add_argument("--domain", choices=DOMAINS)
     p.add_argument("--also", nargs="*", help="extra document IDs (e.g. the audited rule set)")
     p.add_argument("--profile"); p.add_argument("--brief"); p.add_argument("--output")
+    p.add_argument("--note", help="audit-a2 only: file with project-specific instructions (e.g. DR-0013)")
     p.add_argument("-o", help="write to file instead of stdout")
     p.set_defaults(fn=cmd_pack)
     c = sub.add_parser("checksum"); c.add_argument("file"); c.set_defaults(fn=cmd_checksum)
