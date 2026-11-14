@@ -42,5 +42,5 @@ purpose: Index of all work; source for sweeps (RS-CORE-07) and metrics (L4§10).
 ## Metrics (per rule set, rolling last 10 tasks)
 | Rule set | Tasks | First-pass PASS % | Avg revisions | Questions / task | Audit misses | Cost / accepted | Hotspot? |
 |---|---|---|---|---|---|---|---|
-| P-RES (research) | 6 (T-0001–T-0004, T-0006; T-0003); 3 accepted | 0 % (0 of 5 audited) | 1 | ~4 | 1 (T-0001: A2 Critical + 4 Major, DR-0023) | — | not yet: 3 of 10 tasks; fixes ratified (AM-0001–0003, AM-0006, AM-0008) |
+| P-RES (research) | 6 (T-0001–T-0004, T-0006; T-0003); 3 accepted | 0 % (0 of 5 audited) | 1 | ~4 | 1 (T-0001: A2 Critical + 4 Major, DR-0023) | — | YES (L4§10.2): P-RES§3.2/§3.3 cited in ≥3 Majors (T-0001 A2 FND-A2-001/003; T-0003 FND-1/3; T-0006 FND-2); common cause: summarising fetch tool, no raw page read for producer or A1 → rule-set review task (RS-CORE-05) to brief after current tasks |
 | RS-PS-01 | 1 (T-0005) | 0 % (0 of 1) | — | 8 | 0 | — | not yet: 1 of 10 tasks; AM-0007 ratified |
