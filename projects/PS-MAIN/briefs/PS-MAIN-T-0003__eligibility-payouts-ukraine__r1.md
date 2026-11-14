@@ -4,7 +4,7 @@ project: PS-MAIN   risk: R1   rule set: — (Deep Research per P-RES)
 stamp: K@1.0.0 DC-PS@1.0.0 L6@1.0.0 P-RES@1.0.0
 model: Claude Opus with web research   audit plan: self-check + A1; P1 facts cross-checked by OpenAI before VERIFIED (P-RES§5)
 tools allowed: web search, web fetch   deadline / budget: one session
-status: DRAFT — starts when PS-MAIN-T-0001 is accepted (its ACCEPTS list is this task's input)
+status: BRIEFED 2026-11-14 — input PS-MAIN-T-0001 accepted (A-0001 r2)
 
 GOAL (why): The Principal is a tax resident of Ukraine (DR-0006). Whether an agency is a real option depends on whether a Ukraine-resident contributor can register, get verified, receive payouts and complete the required tax forms. This completes the facts the Principal needs to choose agencies.
 
