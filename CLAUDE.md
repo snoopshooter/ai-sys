@@ -20,7 +20,7 @@ Working-chat exploration happens interactively with the Principal, not via a sub
 2. Build the load-set: `python3 tools/kit.py pack --type <type> --ruleset <RS> --profile … --brief … -o /tmp/pack_<task>.md`.
 3. Invoke the subagent with: "Load /tmp/pack_<task>.md and follow it."
 4. If it returns a QBATCH: answer only by citing governance (L2§3.1); otherwise ask the Principal in this session. Never answer policy by judgment.
-5. On OUTPUT: run `auditor-a1` per L4§2; for A2, build `--type audit-a2` and ask the Principal to run it in Gemini/ChatGPT (or call the external API if configured).
+5. On OUTPUT: run `auditor-a1` per L4§2; for A2, build `--type audit-a2` (with `--output` and `--note`), commit it to `projects/<PRJ>/audits/a2/`, and tag `@codex` on an issue naming the packet and the output path (DR-0024, AGENTS.md); accept the returned PR only if it adds that one file. Fallback: ask the Principal to paste it into ChatGPT.
 6. Accept per L4§8, file per L3§8, update `registers/`, and commit (see `projects/ROOT/profile.md` for what goes direct to `main` and what goes through a pull request).
 7. When the Principal is not in the session, escalate with a GitHub issue using the `Decision needed` form instead of waiting silently.
 

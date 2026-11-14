@@ -28,7 +28,7 @@ purpose: System-level facts and parameters for the Root Orchestrator (K§14.2, L
 
 ## Defaults
 - Digest cadence: daily, 18:00 Kyiv time (Europe/Kiev).
-- A2 provider: OpenAI (ChatGPT; packets pasted by the Principal) — DR-0004.
+- A2 provider: OpenAI (DR-0004). Channel: Codex cloud via GitHub — the orchestrator commits the packet to projects/<PRJ>/audits/a2/, tags @codex on an issue, Codex returns the audit as a single-file pull request (DR-0024, AGENTS.md). Fallback: the Principal pastes the packet into ChatGPT/Codex.
 - Monthly AI budget, whole system: <…>
 
 ## Accounts (references only — L5§6)
