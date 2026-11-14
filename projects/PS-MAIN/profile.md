@@ -27,6 +27,8 @@ purpose: Facts and parameters for PS-MAIN (K§14.2). Principal fills in; no rule
 ## Agencies
 _Not chosen yet — Principal asked for research (DR-0003). Candidates and policy facts come from PS-MAIN-T-0001, eligibility and payouts for a Ukraine-resident contributor from PS-MAIN-T-0003; the Principal selects; then each selected agency's FACTS must be VERIFIED before any submission (DC-PS§3.3)._
 
+Candidate set (DR-0019): 123RF, Adobe Stock, Dreamstime, Vecteezy. Magnific accepts AI content but is out of the pilot (DR-0018). No further screening until the facts expire.
+
 | Agency | Account reference (secret://…) | Status | FACTS verified? |
 |---|---|---|---|
 
@@ -37,7 +39,7 @@ _Not chosen yet — Principal asked for research (DR-0003). Candidates and polic
 ## Generation tools
 | Tool | Plan | Licence FACT ID | Mode | Notes |
 |---|---|---|---|---|
-| Image-generation API — provider TBD | paid API within USD 100/month (DR-0007) | PS-TOOL-LIC-<api> — UNVERIFIED (task PS-MAIN-T-0004) | **automated** (DR-0008): Operator runs generation under R1 manifests, files land in media/01-generated | Principal chooses the provider from T-0004's comparison |
+| Image-generation API — provider TBD | paid API within USD 100/month (DR-0007) | PS-TOOL-LIC-<api> — UNVERIFIED (task PS-MAIN-T-0004) | **automated** (DR-0008): Operator runs generation under R1 manifests on GitHub Actions (DR-0021); API key + Drive service-account key as repository secrets; files land in media/01-generated | Principal chooses the provider from T-0004's comparison. Licence test: output-rights assignment suffices on DR-0017's three conditions, wording VERIFIED by A2 |
 | ChatGPT image generation (OpenAI) | ChatGPT Plus | PS-TOOL-LIC-chatgpt — UNVERIFIED (task PS-MAIN-T-0002) | optional, manual prompt prototyping only | Not used for production batches |
 
 ## Parameters (DC-PS §4)
