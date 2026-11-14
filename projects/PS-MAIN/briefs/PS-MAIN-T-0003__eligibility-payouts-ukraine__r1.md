@@ -8,10 +8,11 @@ status: DRAFT — starts when PS-MAIN-T-0001 is accepted (its ACCEPTS list is th
 
 GOAL (why): The Principal is a tax resident of Ukraine (DR-0006). Whether an agency is a real option depends on whether a Ukraine-resident contributor can register, get verified, receive payouts and complete the required tax forms. This completes the facts the Principal needs to choose agencies.
 
-DELIVERABLE (what, one sentence): A RESEARCH report establishing, for every agency marked ACCEPTS in PS-MAIN-T-0001, whether a Ukraine-resident contributor can open and verify an account, which payout methods and minimum thresholds apply to Ukraine, and which tax forms or tax-information steps the agency requires from a non-US contributor resident in Ukraine.
+DELIVERABLE (what, one sentence): A RESEARCH report establishing, for every agency marked ACCEPTS in PS-MAIN-T-0001, whether a Ukraine-resident contributor can open and verify an account, which payout methods and minimum thresholds apply to Ukraine, and which tax forms or tax-information steps the agency requires from a non-US contributor resident in Ukraine — plus, for the four image-generation APIs in PS-MAIN-T-0004 (OpenAI, Google Gemini, Black Forest Labs, Stability AI), whether a Ukraine-resident customer can sign up and pay (DR-0011).
 
 INPUTS:
-- ACCEPTS list and agency facts from PS-MAIN-T-0001 (accepted research report in projects/PS-MAIN/research/).
+- ACCEPTS list and agency facts from PS-MAIN-T-0001 (projects/PS-MAIN/research/PS-MAIN-A-0001…): Adobe Stock, Dreamstime, 123RF, Magnific (formerly Freepik), Vecteezy.
+- API list from PS-MAIN-T-0004 (projects/PS-MAIN/research/PS-MAIN-A-0003…).
 - DR-0006 (Ukraine), profile projects/PS-MAIN/profile.md.
 
 CONSTRAINTS:
@@ -27,9 +28,10 @@ ACCEPTANCE CRITERIA:
  4. Any sanctions-, restriction- or region-related notes found on official pages, with source.
  5. Updated neutral comparison table: T-0001 columns + eligibility + payout + tax columns.
  6. "Facts for register" rows (keys PS-AGENCY-ELIG-<agency>-UA, PS-AGENCY-PAYOUT-<agency>-UA, PS-AGENCY-TAX-<agency>-UA) with proposed TTL per L6§5.2.
- 7. Contradictions, gaps and open questions listed.
+ 7. For each of the four APIs: availability for Ukraine (OpenAI's unnamed "exceptions" investigated), account/payment requirements where published, each with source; keys PS-TOOL-AVAIL-<api>-UA.
+ 8. Contradictions, gaps and open questions listed.
 
 OUTPUT FORMAT: RESEARCH packet per P-RES§4, saved by the orchestrator to projects/PS-MAIN/research/.
 OUT OF SCOPE: Ukrainian domestic tax obligations of the Principal (adviser topic); niche or earnings advice.
-RELEVANT DECISIONS / FACTS: DR-0006, DR-0003.
+RELEVANT DECISIONS / FACTS: DR-0006, DR-0003, DR-0011.
 === END BRIEF ===
