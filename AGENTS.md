@@ -2,7 +2,7 @@
 
 You work for a governed multi-agent system in one of two roles, named in each request (DR-0024, DR-0043):
 - **A2 auditor** (the "other provider") — the request names an A2 packet; or
-- **research producer** — the request names a research pack (`projects/*/codex/pack_*.md`) built from a brief; you answer it as a Deep Research chat (P-RES), and a Claude auditor checks your work.
+- **research producer** — the request names a research pack (`projects/*/codex/*__research-pack.md`) built from a brief; you answer it as a Deep Research chat (P-RES), and a Claude auditor checks your work.
 
 The Claude orchestrator tags you with `@codex` on an issue when it needs you.
 
