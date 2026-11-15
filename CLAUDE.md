@@ -12,6 +12,7 @@ The main session acts as the **Project Orchestrator** (or Root Orchestrator when
 | `researcher` | Deep Research | open factual questions, FACTS refresh |
 | `arbiter` | Arbitration | conflicts per L2§6 |
 | `operator` | Operator | APPROVED manifests only — the only agent with external write tools |
+| OpenAI Codex (GitHub `@codex`) | Deep Research (delegated) / A2 | research briefs delegated per DR-0043 (pack in `projects/<PRJ>/codex/`); A2 audits per DR-0024 |
 
 Working-chat exploration happens interactively with the Principal, not via a subagent.
 
