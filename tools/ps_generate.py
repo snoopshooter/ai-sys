@@ -243,6 +243,21 @@ def parse_manifest(path: Path) -> Manifest:
     return m
 
 
+def approval_time(line: str) -> dt.datetime | None:
+    """First ISO date[-time] on the approvals line, as UTC. A date without a time counts as 00:00 UTC
+    (the earliest reading, so the 72 h window is never overstated)."""
+    mm = re.search(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?Z?)?", line or "")
+    if not mm:
+        return None
+    try:
+        d = dt.datetime.strptime(mm.group(1), "%Y-%m-%d")
+        if mm.group(2):
+            d = d.replace(hour=int(mm.group(2)), minute=int(mm.group(3)), second=int(mm.group(4) or 0))
+    except ValueError:
+        return None
+    return d.replace(tzinfo=dt.timezone.utc)
+
+
 # ---------------------------------------------------------------- prompt batch
 @dataclass
 class BatchRow:
@@ -440,6 +455,14 @@ def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, real_run: bool) 
         checks.append(("manifest filed in " + cfg["paths"]["manifests_dir"], inside and not m.id.endswith("-M-0000"),
                        str(manifest_path)))
     checks.append(("approvals: APPROVED (L5§3)", m.approved, m.approvals_line or "missing"))
+    if m.approved:
+        when = approval_time(m.approvals_line)
+        if when is None:
+            warnings.append("approval date not stated in 'approvals:' — L5§3.4 72 h expiry not checked")
+        else:
+            age_h = (utcnow() - when).total_seconds() / 3600
+            checks.append(("approval not expired (L5§3.4, 72 h)", age_h <= 72,
+                           f"approved {when.strftime('%Y-%m-%dT%H:%MZ')}, {age_h:.1f} h ago"))
     checks.append(("risk R1 (RS-PS-04§1.1, L5§3.1)", m.risk == "R1", m.risk or "missing"))
     cks_ok = bool(m.checksum_declared) and m.checksum_declared == m.checksum_computed
     checks.append(("checksum matches (RS-CORE-08§3.6)", cks_ok,
@@ -907,8 +930,8 @@ def main(argv: list[str] | None = None, *, session=None, env: dict | None = None
         code, outcome, reason = EXIT_STOPPED, "STOPPED", str(e)
     except UnexpectedState as e:
         code, outcome, reason = EXIT_UNEXPECTED, "HALTED", str(e)
-    except SystemExit:
-        code, outcome, reason = EXIT_UNEXPECTED, "CANCELLED", "SIGTERM received"
+    except (SystemExit, KeyboardInterrupt) as e:
+        code, outcome, reason = EXIT_UNEXPECTED, "CANCELLED", f"{type(e).__name__} (SIGTERM/SIGINT) received"
     except Exception as e:  # never leak a traceback that might include headers
         code, outcome, reason = EXIT_UNEXPECTED, "HALTED", f"internal error {type(e).__name__}: {e}"
     finally:

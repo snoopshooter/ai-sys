@@ -63,7 +63,7 @@ jobs:
           exit 0
 
       - name: Upload provenance and summary as a run artifact
-        if: always() && steps.gen.outcome == 'success'
+        if: always() && steps.gen.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.MANIFEST_ID }}-run-${{ github.run_id }}
@@ -71,11 +71,14 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit provenance, summary and asset counter to main
-        if: always() && steps.gen.outcome == 'success'
+        # also after a cancel/timeout: allocated asset numbers must be committed so they are never reused
+        if: always() && steps.gen.outcome != 'skipped'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "projects/PS-MAIN/runs/${MANIFEST_ID}__run-"* tools/state/ps-main-asset-counter.txt || true
+          shopt -s nullglob
+          files=(projects/PS-MAIN/runs/"${MANIFEST_ID}"__run-*)
+          git add -- "${files[@]}" tools/state/ps-main-asset-counter.txt
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0
@@ -86,7 +89,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Fail the job if the runner did not complete cleanly
-        if: always() && steps.gen.outcome == 'success'
+        if: always() && steps.gen.outcome != 'skipped'
         run: |
           code="${{ steps.gen.outputs.code }}"
           echo "runner exit code: $code (0 complete · 1 unfilled slots · 2 refused · 3 guard stop · 4 halted)"
