@@ -1,0 +1,9 @@
+Decided for PS-MAIN (DR-0013, DR-0046, DR-0048, L4§2.2). This is an RS-PS-01 niche-research task (re-brief of T-0005); your audit is the cross-provider check required by the brief's audit plan (L4§2.1).
+
+1. The OUTPUT is A-0009 r4 (one consolidated document). The competition counts come from the browser run files appended after it (query plan 2026-11-14; Adobe Stock counts 2026-11-15; T-0005 counts 2026-11-14 for seven rows). Treat them as the measurement record; they cannot be re-run identically.
+2. Use web browsing. Open the cited demand sources yourself and quote the operative wording, URL and page date for every claim that carries a score. Priority: K18 (IEA, page date), K19 (heatpumpingtechnologies.org — who publishes it, what it attributes its figures to, which figures K18's page lacks), K20 (Gartner's current information-security spending forecast; K20 itself is the July 2025 release), then K1a–K16 and K21–K28.
+3. Recompute every C band from the run-file counts, every Σ, every L (DR-0046: months from 2026-11-14 to the event date; at least 3 months), the tie-breaks (G, then C, then R, then L), the ranking and the sensitivity table S1–S8.
+4. Row 10's D score turns on whether K18 and K19 are "distinct sources". The rule set does not define the term. Report what the pages show; judge only whether r4 follows the rubric as written and discloses the alternative reading with its consequence. Do not decide the definition.
+5. Check the calendar facts (Mother's Day US/UK 2027, graduation season, Earth Day, equinox and the other seasonal dates in table C) against primary sources where they exist.
+6. Do not propose other themes or a different strategy; judge only against the brief, RS-PS-01 (with AM-0007, AM-0011) and the governing documents in the packet.
+7. Write every URL as plain text. Criteria, findings (severity, location, citation, evidence, fix direction) and verdict as usual.
