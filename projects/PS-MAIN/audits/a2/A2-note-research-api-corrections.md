@@ -1,0 +1,7 @@
+Decided for PS-MAIN (DR-0013, AM-0006, AM-0010). This is the cross-provider fact check (P-RES§5) of corrected image-API facts. The OUTPUT is A-0003 r2 (accepted base) followed by A-0007 r2 (consolidated corrections); check A-0007 r2's rows T7-01..T7-46 and its contradictions C-9..C-15.
+
+1. Read the original pages yourself. First: https://aistudio.google.com/docs/pricing (HTML) — what shutdown date does the Gemini 2.5 Flash Image warning show, and which batch prices are shown for 3.1 Flash Image and 3 Pro Image? Also its Markdown view (…/docs/pricing.md), and the old host https://ai.google.dev/pricing?authuser=4 and https://ai.google.dev/gemini-api/docs/pricing. Report each rendering separately.
+2. OpenAI Service Terms: the date shown at https://openai.com/policies/service-terms/ and at the en-US / en-GB locale URLs, and whether the indemnity section (six exclusions) matches the packet; if you can reach web.archive.org copies, compare versions.
+3. For every row about prices, licence/indemnity terms, model status/deprecation, API-key rules and dates, quote the operative wording (one short quote, URL, date shown on the page) and mark CONFIRMED / CONTRADICTED / UNREACHABLE.
+4. Recompute every images-per-USD-100 figure you rely on (floor(100 ÷ price)).
+5. Do not judge which provider to choose. Write every URL as plain text. Criteria, findings (severity, location, citation, evidence, fix direction) and verdict as usual.
