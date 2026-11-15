@@ -1,0 +1,9 @@
+<!-- OUTPUT packet (RS-CORE-02) for PS-MAIN-T-0012 r1, condensed from the executor hand-back, filed by ORCH-PS-MAIN 2026-11-15 -->
+=== OUTPUT PS-MAIN-T-0012 r1 ===
+deliverable: tools/ps_generate.py · tools/config/ps-generate.json · tools/gdrive_oauth_setup.py (url | exchange [--verify]) · .github/workflows/ps-generate.yml · tools/state/ps-main-asset-counter.txt (0011 → 1000 by DR-0058) · tools/samples/ (M-0000 sample manifest, sample CSV) · tools/requirements-generate.txt (+ -dev) · tools/tests/ (conftest, 39 tests) · tools/README-generate.md
+tests: 39 passed (Python 3.13 and 3.11 venv; sockets blocked). Dry run on samples: all checks PASS; est. USD 0.755 for 5 images at 4K vs cap 2.00.
+key decisions: checksum copied from kit.py (tested equal); approvals must contain APPROVED, ISO date ⇒ 72 h expiry enforced, no date ⇒ warning; real runs only for manifests in projects/PS-MAIN/manifests/, never M-0000; exactly one `__r<n>.csv` prompt batch; budget preflight + per-call guard, every HTTP 200 counted as billed; ≤ 2 retries per call, 3 consecutive errors stop; safety blocks not retried, block-rate > 20% stops; first-3 under-size stops (image kept); asset numbers allocated on receipt, counter saved first, max(counter, highest A-number in repo)+1; bytes uploaded unmodified, sha256 recorded; only `seed=<int>` parameter accepted; Drive token refresh + folder resolve before spend, resumable uploads; workflow dispatch-only, contents:write, concurrency group, main only, commits run files + counter even on failure.
+assumed/unverified: exact aspect-ratio lists; safety finishReason names; seed support; 7-day token expiry in Testing; upload-artifact@v4.
+limitations: thinking-token cost not estimated; bytes lost if upload fails after retries (row kept); no real API run yet; push to main fails if branch-protected.
+open points → DR-0058.
+=== END OUTPUT ===
