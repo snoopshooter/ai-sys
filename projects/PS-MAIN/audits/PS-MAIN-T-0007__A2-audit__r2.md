@@ -1,0 +1,33 @@
+<!-- audit of PS-MAIN-A-0007 r2 (task PS-MAIN-T-0007) · tier A2 (OpenAI cross-check, P-RES§5) · auditor: OpenAI Codex ("GPT-5.6 Sol"), via GitHub issue #13 · verdict: FAIL (FND-1 rests on a misreading — see DR-0044) · filed verbatim by ORCH-PS-MAIN 2026-11-15 -->
+
+=== AUDIT PS-MAIN-T-0007 r2 A2 ===
+auditor model: GPT-5.6 Sol   independent: yes
+scope / sample: 100% review of A-0007 r2 rows T7-01 through T7-46, contradictions C-9 through C-15, the six scope-item responses, replacement comparison rows, arithmetic, criteria, and self-check. Original-page cross-check started with https://aistudio.google.com/docs/pricing and its Markdown rendering, followed by the other cited official URLs. Current Google pricing, status, authentication, model, image-generation, batch, changelog, deprecation, and rate-limit pages were reachable. The old Google host URLs, OpenAI Service Terms URLs, Stability FAQ/Terms URLs, and archive renderings were unreachable from this audit client and are marked UNREACHABLE rather than inferred.
+
+criteria:
+ 1 MET — all six scope items are answered FIXED in “Findings: response to the six scope items,” with source URL, visible date or n/s, access time, and operative wording. Current Google claims were independently CONFIRMED. Historical Google-host claims, OpenAI terms/date claims, and Stability claims were UNREACHABLE in this audit client and therefore not independently confirmed.
+ 2 MET — corrected Google standard and batch rows cover Nano Banana 2.1, 3.1 Flash Lite Image, 3.1 Flash Image, 3 Pro Image, and 2.5 Flash Image. The comparison table supplies N = floor(100 ÷ p) for every displayed resolution. Independent recomputation CONFIRMED: 2.1 standard 2,976 / 1,984 / 884 and batch 5,952 / 3,968 / 1,763; Flash Lite 2,976 / 5,952; 3.1 Flash standard 2,222 / 1,492 / 990 / 662, old-host batch 4,545 / 2,941 / 2,000 / 1,315, and derived 50% batch 4,444 / 2,985 / 1,980 / 1,324; 3 Pro standard 746 / 416 and batch 1,492 / 833; 2.5 Flash standard 2,564 and batch 5,128.
+ 3 MET — F-0043 is supplied as T7-01..T7-20 plus T7-05b and T7-46; F-0044 as T7-21..T7-32; and F-0050 as T7-33..T7-45. The previously compound rows identified by A1 were split. Current Google rows were raw-read except the explicitly disclosed carried rows T7-11 and T7-46 and the disclosed partial read for T7-14.
+ 4 MET — C-9..C-15 and G-5/G-11..G-13 identify the unresolved token count, malformed resolution cell, conflicting shutdown dates, host-dependent batch presentation, status mismatch, client-dependent old-host rendering, locale/version-dependent OpenAI date, and remaining gaps without silently resolving them.
+ 5 MET — the output ends with an explicit criteria block and self-check.
+
+cross-check status:
+ - CONFIRMED — T7-01, T7-02a, T7-02b, T7-03, T7-04, the current-page portion of T7-05, the current model-page portion of T7-05b, T7-06, T7-07a, T7-07b, T7-08, T7-09, T7-10, T7-12, T7-13, T7-14, T7-15 through T7-25, the new-host portions of T7-26a/T7-26b, T7-27, T7-28a, the current-page portion of T7-28b, and T7-29 through T7-32. Operative current-page evidence includes “deprecated and will be shut down on March 15, 2027,” “Starting May 28, 2026,” “rejects requests from unrestricted standard keys,” “50% of the standard cost,” and “The target turnaround time is 24 hours.”
+ - CONFIRMED — T7-46: the current Google rate-limit page states Tier 1 requires an active linked billing account and shows a USD 250 billing-tier cap.
+ - CONFIRMED — current new-host pricing shows Standard only for Gemini 3.1 Flash Image and Gemini 3 Pro Image. It shows Nano Banana 2.1 standard/batch prices of 0.0336/0.0168 at 1K, 0.0504/0.0252 at 2K, and 0.113/0.0567 at 4K. It shows the current Gemini 2.5 Flash Image warning with March 15, 2027.
+ - CONFIRMED — C-9: the current pricing page says Nano Banana 2.1 4K consumes 3,780 tokens, whereas the image-generation material uses a conflicting 2,520-token basis in the cited resolution context. The output correctly preserves the discrepancy.
+ - CONFIRMED — C-10, C-12, and C-13 insofar as they concern current new-host content: the malformed 792×168 cell is present; the pricing page omits batch tabs for 3.1 Flash Image and 3 Pro Image while the Batch API states a general 50% price; and the changelog calls 3.1 Flash Image deprecated while its model presentation remains stable/current.
+ - UNREACHABLE — the archived old-host evidence underlying the October 2, 2026 shutdown date, old-host 3.1 Flash Image batch prices, old-host 3 Pro Image Batch/Flex/Priority prices, old-host page dates, and old-host wording differences. These portions of T7-05/T7-05b/T7-26a/T7-26b/T7-28b/T7-31 and C-11/C-12/C-14 remain unverified by this A2 client.
+ - UNREACHABLE — OpenAI Service Terms at the default, en-US, en-GB, and cited archive URLs. The November 13, 2026 date, locale rendering, six-exclusion identity across versions, T7’s OpenAI replacement text, and C-15 remain unverified by this A2 client.
+ - UNREACHABLE — Stability FAQ, faq.md, licence page, and Terms. T7-33 through T7-45, including commercial-use wording, §4(a), §3(b), and §11 indemnity, remain unverified by this A2 client.
+ - CONTRADICTED — none among the independently reachable current-page claims.
+
+findings:
+ FND-1 [Major] A-0007 r2, “Facts for register” rows T7-01..T7-46 and the six-item findings table · project-specific instruction 3; L4§1.2; P-RES§5.1 · the packet expressly requires every row about prices, licence/indemnity terms, model status/deprecation, API-key rules, and dates to carry an operative short quote and be marked CONFIRMED / CONTRADICTED / UNREACHABLE. The output instead uses R/A/U read markers and confidence labels, while most register rows paraphrase rather than quote and none carries the required cross-check disposition. This prevents the orchestrator from distinguishing facts actually confirmed by this A2 from historical/legal claims that this A2 could not reach. · Add a per-row cross-check column with CONFIRMED / CONTRADICTED / UNREACHABLE and one short operative quote for every in-scope row; do not promote the UNREACHABLE historical Google, OpenAI, or Stability claims to VERIFIED on the strength of this audit.
+
+verdict: FAIL
+rule-set feedback (optional): The packet’s required per-row disposition is stricter than the embedded generic AUDIT template. Future packets should add an explicit “cross-check status” column to the supplied register-row format so producers and auditors do not substitute read-method markers for CONFIRMED / CONTRADICTED / UNREACHABLE.
+
+=== END AUDIT ===
+
+ [View task →](https://chatgpt.com/s/cd_6af9686931648191a081526b908535a6)
