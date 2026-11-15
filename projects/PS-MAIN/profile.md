@@ -29,17 +29,24 @@ _Not chosen yet — Principal asked for research (DR-0003). Candidates and polic
 
 Candidate set (DR-0019): 123RF, Adobe Stock, Dreamstime, Vecteezy. Magnific accepts AI content but is out of the pilot (DR-0018). No further screening until the facts expire.
 
+Selected for the pilot (DR-0053): all four. The Principal creates the accounts.
+
 | Agency | Account reference (secret://…) | Status | FACTS verified? |
 |---|---|---|---|
+| Adobe Stock | _to add_ | account not created | AI, spec, metadata: yes (F-0008, F-0009) · eligibility UNCLEAR (F-0054) |
+| Dreamstime | _to add_ | account not created | AI, spec: yes (F-0013, F-0014) · eligibility yes (F-0055) |
+| 123RF | _to add_ | account not created | AI, spec: yes (F-0018, F-0020) · agreement-only terms UNVERIFIED (F-0056, F-0060, F-0064) |
+| Vecteezy | _to add_ | account not created | AI, spec: yes (F-0028, F-0029, F-0075) |
 
 ## Niches
 - Focus: any — chosen by demand data (RS-PS-01)
+- Pilot themes (DR-0054, from A-0009 r4): surreal/playful still life · Mother's Day 2027 (US 9 May; files live by early Feb 2027) · sustainable food production / vertical farming · home energy transition · abstract gradient/iridescent backgrounds · Graduation 2027 (season from ~1 May). People-free pilot.
 - Avoid: nothing beyond L6§9 and each agency's prohibited categories
 
 ## Generation tools
 | Tool | Plan | Licence FACT ID | Mode | Notes |
 |---|---|---|---|---|
-| Image-generation API — provider TBD | paid API within USD 100/month (DR-0007) | PS-TOOL-LIC-<api> — UNVERIFIED (task PS-MAIN-T-0004) | **automated** (DR-0008): Operator runs generation under R1 manifests on GitHub Actions (DR-0021); API key + Drive service-account key as repository secrets; files land in media/01-generated | Principal chooses the provider from T-0004's comparison. Licence test: output-rights assignment suffices on DR-0017's three conditions, wording VERIFIED by A2 |
+| Google Gemini API — Gemini 3.1 Flash Image (DR-0052) | paid API within USD 100/month (DR-0007); 4K USD 0.151 standard / 0.076 batch (F-0044) | PS-TOOL-LIC-gemini — F-0042 VERIFIED | **automated** (DR-0008): Operator runs generation under R1 manifests on GitHub Actions (DR-0021); secrets: Gemini API key + Google OAuth refresh token for the Principal's Drive (DR-0055); files land in media/01-generated | DR-0017 conditions per agency; keep SynthID; business use only |
 | ChatGPT image generation (OpenAI) | ChatGPT Plus | PS-TOOL-LIC-chatgpt — UNVERIFIED (task PS-MAIN-T-0002) | optional, manual prompt prototyping only | Not used for production batches |
 
 ## Parameters (DC-PS §4)
