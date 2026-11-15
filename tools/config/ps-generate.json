@@ -1,0 +1,53 @@
+{
+  "_comment": "Config table for tools/ps_generate.py (PS-MAIN-T-0012). Every API value is kept here so it can change without code edits. Sources: brief PS-MAIN-T-0012 INPUTS; F-0043 (models/ratios), F-0044 (prices), F-0009 (Adobe 4-100 MP).",
+  "project": "PS-MAIN",
+  "gemini": {
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+    "api_key_env": "GEMINI_API_KEY",
+    "api_key_header": "x-goog-api-key",
+    "tool_name": "Google Gemini API generateContent",
+    "default_model": "gemini-3.1-flash-image",
+    "default_image_size": "4K",
+    "image_sizes": ["1K", "2K", "4K"],
+    "timeout_s": 300,
+    "aspect_ratios": {
+      "_source": "derived: F-0043 gives 14 ratios 1:8-8:1 for 3.1 Flash and 10 for 3 Pro; the exact lists below are from the public API docs and are not a VERIFIED fact - edit if the API rejects one",
+      "gemini-3.1-flash-image": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:4", "4:1", "1:8", "8:1"],
+      "gemini-3-pro-image": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"]
+    },
+    "safety_finish_reasons": ["SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_RECITATION"],
+    "supported_parameters": ["seed"]
+  },
+  "prices_usd_per_image": {
+    "_source": "F-0044 VERIFIED 2026-11-14, standard (non-batch) tier, TTL 30 d",
+    "_expires": "2026-12-14",
+    "gemini-3.1-flash-image": {"0.5K": 0.045, "1K": 0.067, "2K": 0.101, "4K": 0.151},
+    "gemini-3-pro-image": {"1K": 0.134, "2K": 0.134, "4K": 0.24}
+  },
+  "guards": {
+    "default_min_mp": 4.0,
+    "min_mp_check_first_n": 3,
+    "max_consecutive_errors": 3,
+    "max_block_rate": 0.20,
+    "retry_backoff_s": [2, 4]
+  },
+  "drive": {
+    "media_folder_id": "1ie4i7BRZqh6oDTW6cM6Yl7E-gWjb8hJt",
+    "generated_subfolder": "01-generated",
+    "token_url": "https://oauth2.googleapis.com/token",
+    "api_base": "https://www.googleapis.com/drive/v3",
+    "upload_base": "https://www.googleapis.com/upload/drive/v3",
+    "client_id_env": "GDRIVE_CLIENT_ID",
+    "client_secret_env": "GDRIVE_CLIENT_SECRET",
+    "refresh_token_env": "GDRIVE_REFRESH_TOKEN",
+    "timeout_s": 300,
+    "max_retries": 2
+  },
+  "paths": {
+    "counter": "tools/state/ps-main-asset-counter.txt",
+    "runs_dir": "projects/PS-MAIN/runs",
+    "manifests_dir": "projects/PS-MAIN/manifests",
+    "batch_root": "projects/PS-MAIN",
+    "id_scan_dirs": ["registers", "projects/PS-MAIN"]
+  }
+}

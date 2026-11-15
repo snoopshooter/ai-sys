@@ -1,0 +1,4 @@
+# Runtime dependencies for tools/ps_generate.py and tools/gdrive_oauth_setup.py (PS-MAIN-T-0012).
+# Python 3.11+. No Google SDKs. Versions pinned to those the tests were run with.
+requests==2.34.2
+Pillow==12.3.0

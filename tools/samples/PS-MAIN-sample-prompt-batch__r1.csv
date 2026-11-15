@@ -1,0 +1,4 @@
+shot ID,variant,prompt,negative prompt,parameters,aspect ratio,image count,pilot flag
+S01,a,"Surreal still life photograph: a single ripe lemon floating above a pastel blue ceramic plate, soft studio light from the left, clean seamless pink background, generous copy space on the right, 85mm lens look, shallow depth of field","text, letters, logos, watermark, signature, people, hands",seed=1234,16:9,2,yes
+S02,a,"Interior of a vertical farm: rows of leafy lettuce growing under magenta LED grow lights on stacked shelves, symmetrical one-point perspective, cool clean industrial mood, no people, wide angle","text, labels, logos, watermark, people",,3:2,2,yes
+S03,b,"Abstract iridescent gradient background: smooth flowing waves of violet, teal and pearl, subtle grain, soft glow, minimal and modern, suitable as a website hero backdrop","text, logos, watermark, hard edges",,16:9,1,no

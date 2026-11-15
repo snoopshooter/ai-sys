@@ -1,0 +1,4 @@
+# Test-only dependencies (local / CI tests of the generation runner); not needed for a run.
+-r requirements-generate.txt
+pytest==9.1.1
+PyYAML==6.0.3
