@@ -1,0 +1,25 @@
+<!-- audit of PS-MAIN-A-0009 r3 (task PS-MAIN-T-0009, RS-PS-01) · tier A1 · auditor: Claude Fable 5.2 (independent) · verdict: FAIL (cycle 1) · filed by ORCH-PS-MAIN 2026-11-15 (condensed from the hand-back; findings and recomputation complete) -->
+
+=== AUDIT PS-MAIN-T-0009 r3 A1 ===
+from: A1 auditor (Execution, RS-CORE-03)   to: ORCH-PS-MAIN   project: PS-MAIN   risk: R1
+stamp: K@1.0.0 DC-PS@1.0.0 L2@1.0.0 L3@1.0.0 L4@1.0.0 L6@1.0.0 DL-PS-1@1.0.0 P-EXEC@1.0.0 P-RES@1.0.0 RS-CORE-02@1.0.0 RS-CORE-03@1.0.0 RS-PS-01@1.0.0 + AM-0001..AM-0011
+refs: BRIEF PS-MAIN-T-0009 · A-0009 r3 · query plan 2026-11-14 · run file 2026-11-15 · T-0005 run files 2026-11-14 · AUDIT T-0005 r2 A1, A2
+auditor model: Claude Fable 5.2   independent: yes
+scope / sample: 100%, all 25 rows; every C band, Σ, L, tie-break and the ranking recomputed; plan checked against the run file; K3, K18, K28 re-opened (via summary).
+
+recomputation: plan = 42 scored + 3 confirmatory queries over 18 + 3 rows, 4 rows unchanged; the run file holds exactly those 45 strings plus the repeat of `surreal food`; nothing added, dropped or reworded after measuring. All counts match the run files digit for digit (incl. seven 14-Nov counts for rows 5, 16, 19, 22, 23, 24, 25). Stop rule not triggered. C bands correct — C5 row 14; C4 rows 1, 8, 10; C3 rows 12, 13, 15, 16, 21; C2 rows 2, 3, 9, 11, 17, 19, 20; C1 rows 4, 5, 6, 7, 18, 22, 23, 24, 25. Σ all correct (row 1 = 22; row 2 = 21; row 3 = 20; rows 5, 13, 9, 4, 6, 10, 14, 8 = 19; rows 25, 7, 19, 15 = 18; rows 12, 16, 17, 18, 22, 20, 21 = 17; rows 23, 11, 24 = 16). L correct (from 2026-11-14). Ranking (G → C → R → L): 1, 2, 3, 5, 13, 9, 4, 6, 10, 14, 8, 25, 7, 19, 15, 12, 16, 17, 18, 22, 20, 21, 23, 11, 24 — matches. Band-edge list (rows 8, 13, 17, 24) correct and complete. Row 15 D4 follows the rubric. All D scores follow the rubric except row 10.
+sources (summary reads): K18 figures confirmed, no date on page (2026-05-28 rests on the A2 read); K3 confirmed (undated; related item 7 Aug 2026); K28 confirmed (equinox 20 Mar 2027 20:25 UTC; published 2026-09-24). Could not verify: K20 (Gartner fetch needed an unanswered approval); live counts (relied on run files); DR texts; K1a, K1b, K2, K4–K16, K19, K21–K27 not re-opened.
+
+criteria: 1 NOT MET (row 10 D3 does not follow the rubric from its own evidence — FND-1) · 2 MET · 3 MET (13/25 evergreen) · 4 MET · 5 MET (theme-wide queries; rows 1, 7, 8, 10 fixed; band-edge list complete) · 6 MET as to stated scores, subject to FND-1; weakness dependences incompletely named (FND-2) · 7 MET.
+
+findings:
+FND-1 [Major] table C row 10 (Home energy transition) D cell; section B rubric · RS-PS-01§2.4, §4.1; brief "top 5 follows the scores" · rubric gives 4 for "two category-level signals", counted per distinct source; row 10 cites two int signals from two sources (K18, K19) and is scored D3, while rows 9 and 4 get D4 on the same basis; "mixed" is not a rubric category. At D4 row 10 = Σ20, rank 4 (G3 behind row 3's G4); abstract backgrounds move to 5 and Graduation leaves the top 5. Contestable (K19 may be a non-signal or not distinct from K18, since it cites the same IEA report) but the document says neither. · Fix: score as the rubric reads, or state why K19 is not a counted signal, relabel, re-rank.
+FND-2 [Minor] section F items 4–5; section D band-edge list; gaps 3 · brief scope 5; AM-0011; K§2.2 · (a) row 8 (people) +1.5% above the 150k edge — consequence missing: at C5 Σ20, rank 4, a people theme enters and Graduation leaves; (b) row 9 (Earth Day) is C2 only because `green living` (3,382,279) outranks `earth day` (1,747,962) — at C3 Σ20, rank 3; absent from gaps 3; item 5 names only Graduation's band edge although rows 7 and 4 sensitivities also displace it. · Fix: add these consequences beside the recommendations and in gaps 3.
+FND-3 [Minor] K20, row 20, F-?23 · P-RES§3.1, L6§5.2–5.3 · K20 is the July 2025 forecast, past the 30-day TTL; flagged; D3 doesn't depend on it; T-0005 A2 FND-4 stays open. · Fix: cross-provider check reads Gartner's current forecast.
+FND-4 [Note] run file vs the plan's data-job method · P-EXEC§3.1; DR-0026 · direct URL navigation instead of typed searches, filter panel not opened; disclosed; 12 of 13 queries run both ways identical (`easter` differed by 2). · Fix: confirm DR-0042 covers it.
+FND-5 [Note] section B lead-time reference · RS-PS-01§2.1 · L measured from 2026-11-14 although the artifact is dated 2026-11-15; from the 15th row 25 is 2.97 months and would be excluded; no top-5 effect. · Fix: orchestrator confirms the reference date.
+FND-6 [Note] K17 vs section D and F-?24 · K§2.5 · K17 says "four rows from 2026-11-14"; seven are used. · Fix: align wording.
+
+verdict: FAIL (L4§6.1: one Major). Cycle 1.
+rule-set feedback: AM-0011's highest-count rule lets one loosely matched broad query set C (e.g. `skincare products` 18.3M vs `cosmetic mockup` 1.7M) and pushes multi-query rows to lower C; RS-PS-01 doesn't say how a mixed or partly contrary demand signal counts; AM-0011 doesn't say whether band-edge-flip consequences must be stated.
+=== END AUDIT ===
