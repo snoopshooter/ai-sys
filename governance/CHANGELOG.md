@@ -2,6 +2,29 @@
 
 Format per L1§7: one entry per recompilation; redirect lines for renumbered clauses (L1§4.4).
 
+## Recompilation AM-0001..AM-0011 — 2026-11-15 — proposed (ROOT-T-0001; DR-0020, DR-0039)
+- Trigger: 11 ratified, uncompiled amendments (L1§4.1). Procedure RS-CORE-05§3. All bumps MINOR (K§5.3): new or clarified rules, no past work invalidated.
+- Changed documents: `status: ratified` → `status: proposed` until the Principal ratifies the set by merging (L1§5.3; set back to `ratified` in a status-only commit, as for 1.0.0).
+- Unchanged documents keep their 1.0.0 version and `ratified` status.
+
+| Document | Old → new | AMs applied | Clauses |
+|---|---|---|---|
+| L4 | 1.0.0 → 1.1.0 | AM-0006 | §2.1 note added under the table |
+| L6 | 1.0.0 → 1.1.0 | AM-0009 | §5.2 appended (calendar-date TTLs) |
+| L7 | 1.0.0 → 1.1.0 | AM-0008 | §2.4 replaced (Deep Research load-set + L2 + L3) |
+| P-RES | 1.0.0 → 1.1.0 | AM-0001, AM-0002, AM-0010 | §4.1 template lines `criteria`, `self-check` + QBATCH sentence; §3.2 appended (AM-0002, then AM-0010) |
+| RS-CORE-01 | 1.0.0 → 1.1.0 | AM-0003 | §3.4 appended |
+| RS-CORE-03 | 1.0.0 → 1.1.0 | AM-0010 | §3.5 appended (research re-read check; added to the procedure checklist without renumbering) |
+| RS-PS-01 | 1.0.0 → 1.1.0 | AM-0007, AM-0011 | §2.1 appended (lead time); §2.4 appended (total, ties, allowed demand sources); §2.2 appended (competition queries) |
+| RS-PS-04 | 1.0.0 → 1.1.0 | AM-0005 | §2.1 appended |
+| RS-PS-06 | 1.0.0 → 1.1.0 | AM-0004 | §2.5 added |
+
+- Compression (RS-CORE-05§3.3): P-RES§3.2 — AM-0002 and AM-0010 both required marking summarised claims `read via summary`; the marking is stated once (AM-0002 wording) and AM-0010's "is never the sole basis for a VERIFIED fact" joins that sentence as ", and such a claim is never the sole basis for a VERIFIED fact". No other rewording; no rules deleted as obsolete.
+- Collateral edits (RS-CORE-05§2.3): none needed. Citations of the amended clauses (K§5.1, K§6.2, K§7.2, K§13.1, L1§9.1, L2§1.2, DC-PS§3.3, P-ORCH§2.1, P-ORCH§3.4, RS-CORE-01§3.3, RS-CORE-03§1.1, RS-CORE-04§1.1, RS-CORE-06§3.7) were checked and have no conflict.
+- Redirects: none (no clause renumbered).
+- Not applied: AM-0012 (PROPOSED, not ratified).
+- Sweep candidates (L1§6): none (no MAJOR change).
+
 ## 1.0.0 — ratified on merge of the ratification pull request (DR-0001)
 - All 63 governed documents and the 3 profile templates: `status: proposed` → `status: ratified`. No text or version changes.
 - Principal reviewed K, L2 and L5 before merging (Q1 answer B).
