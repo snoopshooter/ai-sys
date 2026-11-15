@@ -13,11 +13,11 @@ purpose: Facts and parameters for PS-MAIN (K§14.2). Principal fills in; no rule
 - Owner: Principal
 - Project Orchestrator: main Claude Code session on snoopshooter/ai-sys
 - Canonical KB: this repository, /projects/PS-MAIN/
-- Media (Google Drive): [AI Agents System / PS-MAIN / media](https://drive.google.com/drive/folders/1ie4i7BRZqh6oDTW6cM6Yl7E-gWjb8hJt)
-  - 01-generated — raw outputs from the generator, with provenance rows (RS-PS-04)
-  - 02-curated — KEEP/FIX images after RS-PS-05
-  - 03-final — post-processed, spec-compliant files (RS-PS-06)
-  - 04-submitted — files included in an executed manifest (RS-PS-08)
+- Media (Google Drive, new account per DR-0060): [AI Agents System / PS-MAIN / media](https://drive.google.com/drive/folders/1pjmS4QMAOfkgyD9nY8pqOJ_zwsE-_lzI) (folder ID 1pjmS4QMAOfkgyD9nY8pqOJ_zwsE-_lzI)
+  - 01-generated — raw outputs from the generator, with provenance rows (RS-PS-04); created by the generation app itself (drive.file scope, DR-0060), then placed under media
+  - 02-curated — KEEP/FIX images after RS-PS-05 (ID 1MRDmp7JflgWFupPi1hhlJqolq3V_hbi5)
+  - 03-final — post-processed, spec-compliant files (RS-PS-06) (ID 1J8XGN1twLZ3rWx2pG9E2rZCfdlZYWxze)
+  - 04-submitted — files included in an executed manifest (RS-PS-08) (ID 16iDSvb3cDw_jkaLlv8sDEZcCvowqZ-hV)
 
 ## Goals (12 months)
 - Accepted images / month: _to set after T-0001 research_
@@ -46,7 +46,7 @@ Selected for the pilot (DR-0053): all four. The Principal creates the accounts.
 ## Generation tools
 | Tool | Plan | Licence FACT ID | Mode | Notes |
 |---|---|---|---|---|
-| Google Gemini API — Gemini 3.1 Flash Image (DR-0052) | paid API within USD 100/month (DR-0007); 4K USD 0.151 standard / 0.076 batch (F-0044) | PS-TOOL-LIC-gemini — F-0042 VERIFIED | **automated** (DR-0008): Operator runs generation under R1 manifests on GitHub Actions (DR-0021); secrets: Gemini API key + Google OAuth refresh token for the Principal's Drive (DR-0055); files land in media/01-generated | DR-0017 conditions per agency; keep SynthID; business use only |
+| Google Gemini API — Gemini 3.1 Flash Image (DR-0052) | paid API within USD 100/month (DR-0007); 4K USD 0.151 standard / 0.076 batch (F-0044) | PS-TOOL-LIC-gemini — F-0042 VERIFIED | **automated** (DR-0008): Operator runs generation under R1 manifests on GitHub Actions (DR-0021); secrets: Gemini API key + Google OAuth refresh token for the Principal's Drive, scope drive.file (DR-0055, DR-0060); files land in media/01-generated | DR-0017 conditions per agency; keep SynthID; business use only |
 | ChatGPT image generation (OpenAI) | ChatGPT Plus | PS-TOOL-LIC-chatgpt — UNVERIFIED (task PS-MAIN-T-0002) | optional, manual prompt prototyping only | Not used for production batches |
 
 ## Parameters (DC-PS §4)

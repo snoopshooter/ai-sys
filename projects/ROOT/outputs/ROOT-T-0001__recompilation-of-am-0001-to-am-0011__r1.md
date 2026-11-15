@@ -1,0 +1,9 @@
+<!-- OUTPUT packet (RS-CORE-02) for ROOT-T-0001 r1, condensed from the executor hand-back; filed by ORCH-ROOT 2026-11-15 (answers A1 QBATCH Q-?1 = A) -->
+=== OUTPUT ROOT-T-0001 r1 ===
+deliverable: branch amend/AM-0011, commit e41c721 (PR #17). Nine documents 1.0.0 → 1.1.0 (MINOR): P-RES (AM-0001, AM-0002+AM-0010 merged §3.2), RS-CORE-01 (AM-0003), RS-PS-06 (AM-0004, new §2.5), RS-PS-04 (AM-0005), L4 (AM-0006 note under §2.1 table), RS-PS-01 (AM-0007 appended to §2.1/§2.4; AM-0011 appended to §2.2), L7 (AM-0008), L6 (AM-0009), RS-CORE-03 (AM-0010 appended to §3.5). AM-0012 not applied (PROPOSED).
+merged P-RES§3.2: "Each key claim needs two independent sources or one authoritative primary source. Record publication and access dates. If a source was read only through a tool that summarises pages, mark the claim `read via summary`; the A1 audit or the cross-check (P-RES§5) must confirm such claims against the original page, and such a claim is never the sole basis for a VERIFIED fact. Claims about prices, licence terms, platform policies, eligibility and dates are read from the original page in a browser (raw read) where a browser tool is available, or by the cross-provider check (P-RES§5) reading the original page, recording the page's visible update date or 'n/s' and the access time."
+collateral: L4§2.1 (K§6.2, P-ORCH§3.4, RS-CORE-01§3.3, RS-CORE-03§1.1, RS-CORE-04§1.1), L6§5 (K§13.1, L1§9.1, L2§1.2, DC-PS§3.3, RS-CORE-06§3.7), L7§2 (K§7.2, P-ORCH§2.1) — no conflict. Redirects none. Sweep candidates none.
+status lines set to proposed; flip to ratified before merge (DR-0059).
+orchestrator re-run (Q-?2 = A), 2026-11-15T19:42Z: lint on e41c721 → Documents: 63 governed, 7 other  |  errors: 0  warnings: 0 · diff stat →  11 files changed, 66 insertions(+), 37 deletions(-)
+known limitations → DR-0059.
+=== END OUTPUT ===

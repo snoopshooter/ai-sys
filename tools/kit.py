@@ -317,7 +317,7 @@ def loadset(docs, typ, ruleset=None, domain=None, also=()):
                 if i.startswith(f"DL-{domain}-"):
                     add(i)
     elif typ == "research":
-        add("L6")
+        add("L2"); add("L3"); add("L6")   # L7§2.4 (AM-0008)
     elif typ == "arbitration":
         add("L1"); add("L2")
     elif typ == "operator":
