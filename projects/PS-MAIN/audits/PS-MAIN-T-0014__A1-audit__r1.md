@@ -1,0 +1,7 @@
+<!-- audit of PS-MAIN-T-0014 r1 (prompt batches) · tier A1 · auditor: Claude Fable 5.2 (independent) · verdict: PASS-WITH-MINORS · filed by ORCH-PS-MAIN 2026-11-16 (condensed) -->
+=== AUDIT PS-MAIN-T-0014 r1 A1 ===
+scope: 100% (21 canary + 245 full rows) against A-0011 r3, by reading.
+criteria: 1 MET (245 = A-0011 variants; no forbidden names; params empty; ratios 0 mismatches) · 2 MET (dry run reported, not reproduced) · 3 MET · 4 MET.
+findings: FND-1 [Minor] ~20 rows lack avoid terms for named QC risks (SUR-S13, S14, S19, BG-S17, GRAD-S17; partial on many) · FND-2 [Minor] MOM-S19 "window frame" avoid contradicts the required window · FND-3 [Minor] HOME-S15 dropped "Mediterranean" · FND-4 [Minor] Output Report stamp lists L5, RS-PS-04 not in load-set · FND-5 [Note] "text" reaches the model 3+ times; text-prone props (MOM-S14, MOM-S13 …) · FND-6 [Note] people-prone rows (GRAD-S02, S05, S19, S20, FARM-S10, HOME-S03, S18 V2 …) · FND-7 [Note] avoid terms naming absent/required objects (MOM-S04 cutlery, FARM-S12 pot label, HOME-S13 filament text, BG-S14 composition, HOME-S09 "copy wall" jargon, HOME-S17 "plug-in") · FND-8 [Note] undisclosed small additions/drops; SUR-S10 V2 balloon count unbounded · FND-9 [Note] hashes/dry run not reproduced — orchestrator re-runs before the canary manifest · FND-10 [Note] copy areas filled by scene (MOM-S03, MOM-S19, GRAD-S14 V2, BG-S10 V1).
+verdict: PASS-WITH-MINORS (0 Critical, 0 Major, 4 Minor, 6 Note).
+=== END AUDIT ===
