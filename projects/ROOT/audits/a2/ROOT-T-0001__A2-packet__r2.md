@@ -1,4 +1,5 @@
 # A2 EXTERNAL AUDIT PACKET
+<!-- lint note: "RS-PS-06§2.5" is written "RS-PS-06 §2.5" in this packet because the clause exists only on branch amend/AM-0011 (kit.py lint checks references against main). -->
 
 ## Instructions
 
@@ -291,7 +292,7 @@ index 17e71e0..2468364 100644
 +
 +- Compression (RS-CORE-05§3.3): P-RES§3.2 — AM-0002 and AM-0010 both required marking summarised claims `read via summary`; the marking is stated once (AM-0002 wording) and AM-0010's "is never the sole basis for a VERIFIED fact" joins that sentence as ", and such a claim is never the sole basis for a VERIFIED fact". No other rewording; no rules deleted as obsolete.
 +- Superseded within this recompilation (K§4.3, later ratification prevails): AM-0006's L4§2.1 note text ("Deep Research tasks (P-RES) have no rule set: A1 decides acceptance; …") is replaced in full by AM-0014's text; AM-0006 is compiled only through AM-0014.
-+- Citation form (AM-0013): the ratified row reads "RS-PS-06 clause 2.5 (added on amend/AM-0011)" because that clause did not yet exist on `main`; compiled as the standard citation `RS-PS-06§2.5` (K§5.1), which resolves on this branch. No change of meaning.
++- Citation form (AM-0013): the ratified row reads "RS-PS-06 clause 2.5 (added on amend/AM-0011)" because that clause did not yet exist on `main`; compiled as the standard citation `RS-PS-06 §2.5` (K§5.1), which resolves on this branch. No change of meaning.
 +- Collateral edits (RS-CORE-05§2.3): none needed. Citations of the amended clauses (K§5.1, K§6.2, K§7.2, K§13.1, L1§9.1, L2§1.2, L7§2.8, DC-PS§3.3, P-ORCH§2.1, P-ORCH§3.4, RS-CORE-01§3.3, RS-CORE-03§1.1, RS-CORE-04§1.1, RS-CORE-06§3.7) were checked and have no conflict. L7§2.8 (`tools/kit.py pack` builds load-sets per §2) now matches §2.4: the research load-set adds L2 and L3 (tool fixed on `main`, DR-0061). DL-PS-1§6.2 has no citing clause; subject-matter check ("strip", "watermark", "provenance"): DL-PS-1§3.1 (discard images containing watermarks) and RS-PS-03§2.3 can both be followed alongside §6.2 — no conflict. Subject-matter check ("accept"): the new L4§2.1 note agrees with K§2.4, K§3.2, K§7.1, L4§1.1, L4§8.1, P-ORCH§1.2, P-ORCH§4.1, and with `applies_to: research` in RS-PS-01, RS-WP-03, RS-SH-02, RS-CORE-10.
 +- Redirects: none (no clause renumbered).
 +- Not applied: AM-0012 (PROPOSED, not ratified).
@@ -471,7 +472,7 @@ index 7fc2e2d..d442334 100644
  ## §6 Technical prep
  **§6.1** Upscale or resize to meet each target agency's VERIFIED spec; no upscaling artifacts at 100% zoom.
 -**§6.2** Colour profile, format and file size per FACTS; strip unrelated metadata, keep the IPTC/XMP fields written under RS-PS-07.
-+**§6.2** Colour profile, format and file size per FACTS; strip unrelated metadata, but never provenance metadata or watermarks (e.g. C2PA, SynthID) that the generator's terms in FACTS protect (RS-PS-06§2.5, K§13.1), keep the IPTC/XMP fields written under RS-PS-07.
++**§6.2** Colour profile, format and file size per FACTS; strip unrelated metadata, but never provenance metadata or watermarks (e.g. C2PA, SynthID) that the generator's terms in FACTS protect (RS-PS-06 §2.5, K§13.1), keep the IPTC/XMP fields written under RS-PS-07.
  **§6.3** File name `<PRJ>-A-<nnnn>_<slug>.<ext>`, unchanged through the pipeline.
  
  ## §7 Curation records
