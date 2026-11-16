@@ -10,7 +10,7 @@ INPUTS: worktree /home/claude/ai-sys-amend (branch amend/AM-0011); registers/AME
 CONSTRAINTS:
  - Apply AM-0014 to L4§2.1: replace the AM-0006 note with AM-0014's exact text (K§4.3 later ratification prevails). L4 stays at 1.1.0 within this recompilation (one bump per document per recompilation); record both AMs in the CHANGELOG line for L4.
  - Apply AM-0013 to DL-PS-1§6.2 exactly; DL-PS-1 1.0.0 → 1.1.0 (MINOR); status proposed like the other changed documents.
- - Fix the forward reference: RS-PS-06 §2.5 now exists on the branch, so the AM-0013 text's "RS-PS-06§2.5" citation must resolve (lint).
+ - Fix the forward reference: RS-PS-06 §2.5 now exists on the branch, so the AM-0013 text's "RS-PS-06 clause 2.5" citation must resolve (lint).
  - CHANGELOG: update the recompilation entry (13 AMs: 0001–0011, 0013, 0014), add L7§2.8 to the collateral list (A1 FND-3; kit.py already fixed on main), and record that AM-0014 superseded AM-0006's note text.
  - Collateral search (RS-CORE-05§2.3) for L4§2.1 and DL-PS-1§6.2, plus a subject-matter search for "acceptance" and "strip" (A1 rule-set feedback).
  - Commit on amend/AM-0011 with message "Recompilation r2: AM-0013, AM-0014 (ROOT-T-0001)" ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01NcB7gZ5ECKia9bro6KZwhr`; do not push, do not merge.
