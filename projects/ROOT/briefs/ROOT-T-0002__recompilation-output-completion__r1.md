@@ -9,7 +9,7 @@ DELIVERABLE (what, one sentence): A complete OUTPUT for the recompilation whose 
 INPUTS: /home/claude/ai-sys/projects/ROOT/outputs/ROOT-T-0001__recompilation-of-am-0001-to-am-0011__r2.md (base); branch files via `git -C /home/claude/ai-sys-amend show main:<path>` (before) and `git -C /home/claude/ai-sys-amend show amend/AM-0011:<path>` (after); A2 audit /home/claude/ai-sys/projects/ROOT/audits/ROOT-T-0001__A2-audit__r2.md; registers/AMENDMENTS_PENDING.md (AM-0013 now cites "RS-PS-06 §2.5").
 CONSTRAINTS:
  - Copy the base OUTPUT; replace every abbreviated before/after cell with the literal clause text copied from the files (for L4§2.1 include the full table rows verbatim, as markdown inside the cell or as a fenced block under the row).
- - AM-0013 row: state that the ratified citation now reads "RS-PS-06 §2.5" (DR-0070) and the compiled text "RS-PS-06§2.5" (standard form, same reference).
+ - AM-0013 row: state that the ratified citation now reads "RS-PS-06 §2.5" (DR-0070) and the compiled text "RS-PS-06 §2.5" written without the space on the branch (standard form, same reference).
  - Because main has no RS-PS-06 clause 2.5 yet, write any reference to it as "RS-PS-06 §2.5" (with a space) so repository lint passes; say so once in the header.
  - Keep everything else (collateral, diff stat, lint line, sizes) as in the base; re-run nothing that changes the branch.
 ACCEPTANCE CRITERIA:
