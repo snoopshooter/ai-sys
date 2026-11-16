@@ -1,11 +1,11 @@
 ---
 id: DL-PS-1
 title: Image Production & Quality Control
-version: 1.0.0
+version: 1.1.0
 level: domain-law
 domain: PS
 depends: [L6]
-status: ratified
+status: proposed
 purpose: Prompt hygiene, content restrictions, visual QC checklist, similarity limits, technical prep and curation records.
 ---
 # DL-PS-1 — Image Production & Quality Control
@@ -36,7 +36,7 @@ purpose: Prompt hygiene, content restrictions, visual QC checklist, similarity l
 
 ## §6 Technical prep
 **§6.1** Upscale or resize to meet each target agency's VERIFIED spec; no upscaling artifacts at 100% zoom.
-**§6.2** Colour profile, format and file size per FACTS; strip unrelated metadata, keep the IPTC/XMP fields written under RS-PS-07.
+**§6.2** Colour profile, format and file size per FACTS; strip unrelated metadata, but never provenance metadata or watermarks (e.g. C2PA, SynthID) that the generator's terms in FACTS protect (RS-PS-06§2.5, K§13.1), keep the IPTC/XMP fields written under RS-PS-07.
 **§6.3** File name `<PRJ>-A-<nnnn>_<slug>.<ext>`, unchanged through the pipeline.
 
 ## §7 Curation records
