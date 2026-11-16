@@ -1,0 +1,5 @@
+Decided for ROOT (DR-0070, L4§7.2). This is the A2 re-check of the recompilation OUTPUT only (task ROOT-T-0002). Your r2 audit found FND-1 (AM-0013 citation) and FND-2 (abbreviated table cells). FND-1 was resolved by the Principal correcting AM-0013's ratified citation to "RS-PS-06 §2.5" (DR-0070); the governance text on branch amend/AM-0011 (beaf001) is unchanged since your r2 audit.
+1. Check that every before/after block in the OUTPUT below is literal clause text (no placeholders), one per AM, including the full L4§2.1 table for AM-0006 and AM-0014.
+2. Repository lint checks clause references against main, where RS-PS-06 clause 2.5 does not yet exist; the OUTPUT therefore writes that one reference with a space ("RS-PS-06 §2.5"). On the branch it has no space. This is disclosed and is not a finding.
+3. Intermediate states for clauses changed by two AMs (P-RES§3.2, L4§2.1) are shown as described in the OUTPUT header.
+4. Verdict on the OUTPUT; FND-3 (watermark wording, Minor) from your r2 audit is carried to the follow-up amendment.
