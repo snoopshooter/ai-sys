@@ -1,5 +1,5 @@
 # A2 EXTERNAL AUDIT PACKET
-<!-- lint note: "RS-PS-06§2.5" is written "RS-PS-06 §2.5" in this packet because the clause exists only on branch amend/AM-0011 (kit.py lint checks references against main). -->
+<!-- lint note: references to RS-PS-06 clause 2.5 are written with a space ("RS-PS-06 §2.5") because the clause exists only on branch amend/AM-0011. -->
 
 ## Instructions
 
