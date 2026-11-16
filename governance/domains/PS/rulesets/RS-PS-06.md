@@ -7,7 +7,7 @@ domain: PS
 depends: [DL-PS-1]
 applies_to: [execution, operator]
 risk: R1
-status: proposed
+status: ratified
 purpose: Apply only the instructed fixes, upscale and convert so every file meets every target agency's verified spec.
 ---
 # RS-PS-06 — Post-processing & Technical Prep

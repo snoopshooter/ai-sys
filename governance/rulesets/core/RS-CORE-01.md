@@ -7,7 +7,7 @@ domain: CORE
 depends: [L2, L3, L4, L7]
 applies_to: [orchestrator]
 risk: R1
-status: proposed
+status: ratified
 purpose: Write a self-sufficient brief with one deliverable, testable criteria, risk, model, audit plan and stamp.
 ---
 # RS-CORE-01 — Task Brief Authoring

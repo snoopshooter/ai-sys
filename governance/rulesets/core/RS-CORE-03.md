@@ -7,7 +7,7 @@ domain: CORE
 depends: [L4, L6]
 applies_to: [execution]
 risk: R1
-status: proposed
+status: ratified
 purpose: Independently verify an output against its brief, rule set and law; report cited findings and a verdict.
 ---
 # RS-CORE-03 — A1 Audit

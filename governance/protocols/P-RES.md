@@ -5,7 +5,7 @@ version: 1.1.0
 level: protocol
 domain: CORE
 depends: [K, L2, L6]
-status: proposed
+status: ratified
 purpose: How a deep-research chat answers an open question with dated, verifiable evidence and feeds the Facts Register.
 ---
 # P-RES — Deep Research Protocol
