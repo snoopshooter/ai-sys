@@ -14,7 +14,7 @@ purpose: Facts and parameters for PS-MAIN (K§14.2). Principal fills in; no rule
 - Project Orchestrator: main Claude Code session on snoopshooter/ai-sys
 - Canonical KB: this repository, /projects/PS-MAIN/
 - Media (Google Drive, new account per DR-0060): [AI Agents System / PS-MAIN / media](https://drive.google.com/drive/folders/1pjmS4QMAOfkgyD9nY8pqOJ_zwsE-_lzI) (folder ID 1pjmS4QMAOfkgyD9nY8pqOJ_zwsE-_lzI)
-  - 01-generated — raw outputs from the generator, with provenance rows (RS-PS-04); created by the generation app itself (drive.file scope, DR-0060), then placed under media
+  - 01-generated — raw outputs from the generator, with provenance rows (RS-PS-04); app-created (drive.file scope, DR-0060), moved under media 2026-11-16 (ID 1mC0Tjx51eo4Y8y9fJQ29E9CYiaP1CbDW)
   - 02-curated — KEEP/FIX images after RS-PS-05 (ID 1MRDmp7JflgWFupPi1hhlJqolq3V_hbi5)
   - 03-final — post-processed, spec-compliant files (RS-PS-06) (ID 1J8XGN1twLZ3rWx2pG9E2rZCfdlZYWxze)
   - 04-submitted — files included in an executed manifest (RS-PS-08) (ID 16iDSvb3cDw_jkaLlv8sDEZcCvowqZ-hV)
