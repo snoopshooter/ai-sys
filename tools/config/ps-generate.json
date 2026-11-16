@@ -1,6 +1,7 @@
 {
-  "_comment": "Config table for tools/ps_generate.py (PS-MAIN-T-0012). Every API value is kept here so it can change without code edits. Sources: brief PS-MAIN-T-0012 INPUTS; F-0043 (models/ratios), F-0044 (prices), F-0009 (Adobe 4-100 MP).",
+  "_comment": "Config table for tools/ps_generate.py (PS-MAIN-T-0012 r2). Every API value is kept here so it can change without code edits. Sources: brief PS-MAIN-T-0012 INPUTS; F-0043 (models/ratios), F-0044 (prices), F-0009 (Adobe 4-100 MP); DR-0058, DR-0060, DR-0062.",
   "project": "PS-MAIN",
+  "stamp": "K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L5@1.0.0 L6@1.0.0 DL-PS-1@1.0.0 RS-PS-04@1.0.0 RS-CORE-08@1.0.0",
   "gemini": {
     "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
     "api_key_env": "GEMINI_API_KEY",
@@ -16,6 +17,7 @@
       "gemini-3-pro-image": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"]
     },
     "safety_finish_reasons": ["SAFETY", "IMAGE_SAFETY", "PROHIBITED_CONTENT", "IMAGE_PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_RECITATION"],
+    "rate_limit_markers": ["RESOURCE_EXHAUSTED"],
     "supported_parameters": ["seed"]
   },
   "prices_usd_per_image": {
@@ -29,10 +31,16 @@
     "min_mp_check_first_n": 3,
     "max_consecutive_errors": 3,
     "max_block_rate": 0.20,
-    "retry_backoff_s": [2, 4]
+    "block_rate_min_attempts": 5,
+    "retry_backoff_s": [2, 4],
+    "cost_safety_margin": 0.10,
+    "max_approval_age_h": 72,
+    "max_approval_future_min": 10
   },
   "drive": {
-    "media_folder_id": "1ie4i7BRZqh6oDTW6cM6Yl7E-gWjb8hJt",
+    "_comment": "DR-0060: scope drive.file - the app sees only folders/files it created. generated_folder_id empty = find the single app-created folder named generated_subfolder, or create it in My Drive root.",
+    "scope": "https://www.googleapis.com/auth/drive.file",
+    "generated_folder_id": "",
     "generated_subfolder": "01-generated",
     "token_url": "https://oauth2.googleapis.com/token",
     "api_base": "https://www.googleapis.com/drive/v3",
@@ -41,7 +49,8 @@
     "client_secret_env": "GDRIVE_CLIENT_SECRET",
     "refresh_token_env": "GDRIVE_REFRESH_TOKEN",
     "timeout_s": 300,
-    "max_retries": 2
+    "max_retries": 2,
+    "token_refresh_margin_s": 300
   },
   "paths": {
     "counter": "tools/state/ps-main-asset-counter.txt",

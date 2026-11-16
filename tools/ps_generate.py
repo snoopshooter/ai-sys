@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""ps_generate.py — Gemini generation runner for PS-MAIN (RS-PS-04, PS-MAIN-T-0012).
+"""ps_generate.py — Gemini generation runner for PS-MAIN (RS-PS-04, PS-MAIN-T-0012 r2).
 
 Turns an APPROVED R1 Action Manifest (RS-CORE-08§4) plus an RS-PS-03 prompt-batch CSV
-into Gemini images uploaded to Google Drive `01-generated/<run-id>/`, and writes a
-provenance CSV + run summary to projects/PS-MAIN/runs/ (text only; images never touch Git).
+into Gemini images uploaded to Google Drive `01-generated/<run-id>/` (app-owned folder,
+drive.file scope, DR-0060), and writes a provenance CSV + RUNLOG to projects/PS-MAIN/runs/
+(text only; images never touch Git).
 
 Usage
   python3 tools/ps_generate.py --dry-run projects/PS-MAIN/manifests/PS-MAIN-M-0001.md
+  python3 tools/ps_generate.py --dry-run --strict projects/PS-MAIN/manifests/PS-MAIN-M-0001.md  # CI preflight
   python3 tools/ps_generate.py projects/PS-MAIN/manifests/PS-MAIN-M-0001.md     # Operator, in CI
 
 Exit codes
   0 complete (every planned image generated)   1 finished with unfilled slots (safety blocks)
-  2 refused (manifest/CSV/plan validation)      3 stopped by a guard (cost cap, errors, block rate, under-size)
-  4 unexpected state (Drive failure, internal error)
+  2 refused (manifest/CSV/plan/environment)     3 stopped by a guard (cost cap, errors, block rate,
+                                                  under-size, rate limit)
+  4 unexpected state (Drive failure, internal error, cancellation)
 
 Secrets are read only from the environment and are never printed, logged or written (L5§6).
 Requires Python 3.11+, requests, Pillow (tools/requirements-generate.txt).
@@ -31,6 +34,7 @@ import re
 import signal
 import sys
 import time
+import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -45,7 +49,8 @@ PROVENANCE_COLUMNS = [
     "prompt_sent", "negative_prompt_sent", "parameters", "tool", "model", "model_version",
     "aspect_ratio", "image_size_requested", "settings_sent", "width", "height", "mp",
     "mime", "detected_format", "bytes", "sha256", "seed", "datetime_utc", "run_id",
-    "manifest_id", "cost_estimate_usd", "drive_file_id", "post_processing", "notes",
+    "manifest_id", "cost_estimate_usd", "prompt_tokens", "candidates_tokens", "thoughts_tokens",
+    "drive_file_id", "post_processing", "notes",
 ]
 
 BATCH_COLUMNS = ["shot_id", "variant", "prompt", "negative_prompt", "parameters",
@@ -64,15 +69,20 @@ class UnexpectedState(Exception):
     """Drive or other unexpected failure (exit 4, L5§4.2)."""
 
 
+class _SessionGone(Exception):
+    """Resumable upload session invalidated (404/410): restart it."""
+
+
 # ---------------------------------------------------------------- secrets / logging
 class Redactor:
-    """Removes secret values and secret-looking patterns from any text before it is shown."""
+    """Removes secret values (and their repr/JSON/URL-escaped forms) and secret-looking patterns
+    from any text before it is shown or written."""
 
     PATTERNS = [
         (re.compile(r"(?i)([?&](?:key|api_key|access_token|refresh_token|client_secret|code)=)[^&\s\"']+"), r"\1[REDACTED]"),
-        (re.compile(r"(?i)(x-goog-api-key[\"']?\s*[:=]\s*[\"']?)[^\"'\s,}]+"), r"\1[REDACTED]"),
+        (re.compile(r"(?i)(x-goog-api-key[\"']?\s*[:=,]\s*[\"']?)[^\"'\s,})]+"), r"\1[REDACTED]"),
         (re.compile(r"(?i)([\"']?(?:access_token|refresh_token|client_secret|id_token|api_key)[\"']?\s*[:=]\s*[\"']?)[^\"'\s,}&]+"), r"\1[REDACTED]"),
-        (re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._\-~+/=]+"), r"\1[REDACTED]"),
+        (re.compile(r"(?i)((?:Bearer|basic)\s+)[A-Za-z0-9._\-~+/=]+"), r"\1[REDACTED]"),
         (re.compile(r"AIza[0-9A-Za-z_\-]{35}"), "[REDACTED]"),
     ]
 
@@ -80,8 +90,13 @@ class Redactor:
         self._secrets: set[str] = set()
 
     def add(self, value: str | None) -> None:
-        if value and len(value) >= 4:
-            self._secrets.add(value)
+        if not value:
+            return
+        forms = {value, value.strip(), repr(value)[1:-1], json.dumps(value)[1:-1],
+                 urllib.parse.quote(value, safe=""), urllib.parse.quote_plus(value)}
+        for f in forms:
+            if f and len(f.strip()) >= 4:
+                self._secrets.add(f)
 
     def __call__(self, text: Any) -> str:
         s = str(text)
@@ -140,6 +155,10 @@ def is_within(path: Path, folder: Path) -> bool:
     return folder.resolve() in path.resolve().parents
 
 
+def _is_timeout(exc: BaseException) -> bool:
+    return any("Timeout" in c.__name__ for c in type(exc).__mro__)
+
+
 # ---------------------------------------------------------------- manifest
 @dataclass
 class Manifest:
@@ -158,6 +177,7 @@ class Manifest:
     min_mp: float | None = None
     model: str | None = None
     image_size: str | None = None
+    continuation_of: int | None = None
     problems: list[str] = field(default_factory=list)
 
 
@@ -240,22 +260,46 @@ def parse_manifest(path: Path) -> Manifest:
     m.model = _single(r"\bmodel\s*[:=]?\s*([a-z0-9][a-z0-9.\-]*[a-z0-9])", extra, "model", m.problems)
     size = _single(r"\bimageSize\s*[:=]?\s*([0-9.]+K)\b", extra, "imageSize", m.problems)
     m.image_size = size.upper() if size else None
+    cont = _single(r"\bcontinuation\s+of\s+run\s+(\d+)\b", extra, "continuation of run", m.problems)
+    m.continuation_of = int(cont) if cont is not None else None
     return m
 
 
-def approval_time(line: str) -> dt.datetime | None:
-    """First ISO date[-time] on the approvals line, as UTC. A date without a time counts as 00:00 UTC
-    (the earliest reading, so the 72 h window is never overstated)."""
-    mm = re.search(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?Z?)?", line or "")
+APPROVAL_Z = re.compile(r"\b(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?Z(?![\w:+-])")
+APPROVAL_ANY = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?")
+
+
+def approval_time(line: str) -> tuple[dt.datetime | None, str]:
+    """Approval timestamp in the DR-0058(c) form `YYYY-MM-DDTHH:MMZ` (seconds optional).
+    Returns (UTC datetime, '') or (None, problem). Offsets and date-only forms are rejected,
+    never guessed."""
+    found = APPROVAL_ANY.findall(line or "")
+    if not found:
+        return None, "approval timestamp missing (DR-0058(c): `APPROVED ORCH-PS-MAIN YYYY-MM-DDTHH:MMZ`)"
+    mm = APPROVAL_Z.search(line or "")
+    if len(found) > 1:
+        return None, f"more than one date on the approvals line: {found}"
     if not mm:
-        return None
+        return None, f"approval timestamp '{found[0]}' is not in UTC `YYYY-MM-DDTHH:MMZ` form (offsets/date-only not accepted)"
     try:
-        d = dt.datetime.strptime(mm.group(1), "%Y-%m-%d")
-        if mm.group(2):
-            d = d.replace(hour=int(mm.group(2)), minute=int(mm.group(3)), second=int(mm.group(4) or 0))
+        d = dt.datetime.strptime(f"{mm.group(1)} {mm.group(2)}:{mm.group(3)}:{mm.group(4) or '00'}", "%Y-%m-%d %H:%M:%S")
     except ValueError:
-        return None
-    return d.replace(tzinfo=dt.timezone.utc)
+        return None, f"approval timestamp '{mm.group(0)}' is not a valid date/time"
+    return d.replace(tzinfo=dt.timezone.utc), ""
+
+
+def approver_ok(m: Manifest, project: str) -> tuple[bool, str]:
+    """L5§3.1/§3.3: R1 gate ORCH or PRINCIPAL, and the approvals line names the matching approver."""
+    if m.gate not in ("ORCH", "PRINCIPAL"):
+        return False, f"gate '{m.gate or 'missing'}' — R1 needs ORCH or PRINCIPAL"
+    val = m.approvals_line.split(":", 1)[1] if ":" in m.approvals_line else ""
+    if m.gate == "ORCH":
+        who = f"ORCH-{project}"
+        ok = bool(re.search(rf"(?<![\w-]){re.escape(who)}(?![\w-])", val))
+    else:
+        who = "Principal"
+        ok = bool(re.search(r"\bPrincipal\b", val))
+    return ok, f"gate {m.gate} → approver '{who}' " + ("named" if ok else "NOT named on the approvals line")
 
 
 # ---------------------------------------------------------------- prompt batch
@@ -366,6 +410,25 @@ def build_prompt(prompt: str, negative: str) -> tuple[str, str]:
     return f"{base} {avoid}", avoid
 
 
+# ---------------------------------------------------------------- prior runs (FND-6)
+RUNLOG_RX = r"{mid}__run-(\d+)-[0-9TZ]+-runlog__r1\.md$"
+
+
+def prior_runs(runs_dir: Path, manifest_id: str) -> list[tuple[int, int]]:
+    """(run number, images generated) for every RUNLOG of this manifest in runs_dir."""
+    out = []
+    if not runs_dir.exists():
+        return out
+    rx = re.compile(RUNLOG_RX.format(mid=re.escape(manifest_id)))
+    for p in runs_dir.iterdir():
+        mm = rx.match(p.name)
+        if not mm:
+            continue
+        g = re.search(r"^generated:\s*(\d+)\s*$", p.read_text(encoding="utf-8", errors="ignore"), re.M)
+        out.append((int(mm.group(1)), int(g.group(1)) if g else 1))  # unreadable count → treat as spent
+    return sorted(out)
+
+
 # ---------------------------------------------------------------- asset counter
 ASSET_RX_TMPL = r"{prj}-A-(\d{{4}})"
 
@@ -434,6 +497,7 @@ class Plan:
     estimate: float
     batch_path: Path | None
     batch_sha256: str
+    run_number: int
     checks: list[tuple[str, bool, str]]
     warnings: list[str]
 
@@ -442,27 +506,36 @@ class Plan:
         return all(ok for _, ok, _ in self.checks)
 
 
-def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, real_run: bool) -> Plan:
+def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, strict: bool, now: dt.datetime | None = None) -> Plan:
+    """strict=True applies every real-run check (used by real runs and `--dry-run --strict`)."""
+    now = now or utcnow()
     checks: list[tuple[str, bool, str]] = []
     warnings: list[str] = []
+    g = cfg["guards"]
     m = parse_manifest(manifest_path)
     checks.append(("manifest well-formed", not m.problems, "; ".join(m.problems) or "ok"))
     prj = cfg["project"]
     checks.append(("manifest project", m.id.startswith(prj + "-M-"), m.id or "no id"))
-    if real_run:
+    if strict:
         mdir = resolve_in_repo(repo_root, cfg["paths"]["manifests_dir"])
         inside = is_within(manifest_path, mdir) and manifest_path.name.startswith(m.id or "\0")
         checks.append(("manifest filed in " + cfg["paths"]["manifests_dir"], inside and not m.id.endswith("-M-0000"),
                        str(manifest_path)))
     checks.append(("approvals: APPROVED (L5§3)", m.approved, m.approvals_line or "missing"))
-    if m.approved:
-        when = approval_time(m.approvals_line)
-        if when is None:
-            warnings.append("approval date not stated in 'approvals:' — L5§3.4 72 h expiry not checked")
-        else:
-            age_h = (utcnow() - when).total_seconds() / 3600
-            checks.append(("approval not expired (L5§3.4, 72 h)", age_h <= 72,
-                           f"approved {when.strftime('%Y-%m-%dT%H:%MZ')}, {age_h:.1f} h ago"))
+    ok_who, why_who = approver_ok(m, prj)
+    checks.append(("gate and approver match (L5§3.1)", ok_who, why_who))
+    when, problem = approval_time(m.approvals_line)
+    if when is not None:
+        age_h = (now - when).total_seconds() / 3600
+        if age_h < -g["max_approval_future_min"] / 60:
+            problem = f"approval timestamp {when.strftime('%Y-%m-%dT%H:%MZ')} is {-age_h * 60:.0f} min in the future"
+        elif age_h > g["max_approval_age_h"]:
+            problem = f"approval {when.strftime('%Y-%m-%dT%H:%MZ')} expired ({age_h:.1f} h > {g['max_approval_age_h']} h, L5§3.4)"
+    detail = problem or f"approved {when.strftime('%Y-%m-%dT%H:%MZ')}, {(now - when).total_seconds() / 3600:.1f} h ago"
+    if strict:
+        checks.append(("approval timestamp valid and < 72 h (L5§3.4, DR-0058(c))", not problem, detail))
+    elif problem:
+        warnings.append(f"{problem} — a real run will refuse")
     checks.append(("risk R1 (RS-PS-04§1.1, L5§3.1)", m.risk == "R1", m.risk or "missing"))
     cks_ok = bool(m.checksum_declared) and m.checksum_declared == m.checksum_computed
     checks.append(("checksum matches (RS-CORE-08§3.6)", cks_ok,
@@ -470,22 +543,36 @@ def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, real_run: bool) 
     checks.append(("cost cap USD set (DR-0007)", m.cost_cap is not None and m.cost_cap > 0,
                    f"{m.cost_cap}" if m.cost_cap is not None else "missing 'cost cap USD <n>' in extra stop conditions"))
 
-    g = cfg["gemini"]
-    model = m.model or g["default_model"]
-    size = m.image_size or g["default_image_size"]
+    runs = prior_runs(resolve_in_repo(repo_root, cfg["paths"]["runs_dir"]), m.id) if m.id else []
+    run_number = max((n for n, _ in runs), default=0) + 1
+    spent_runs = [n for n, gen in runs if gen > 0]
+    if spent_runs:
+        latest = max(spent_runs)
+        ok = m.continuation_of == latest
+        checks.append(("no earlier run of this manifest generated images (FND-6)", ok,
+                       f"run(s) {spent_runs} already generated images; "
+                       + ("continuation of run %d declared" % latest if ok else
+                          f"needs a re-approved manifest with 'continuation of run {latest}'")))
+    elif m.continuation_of is not None:
+        checks.append(("continuation refers to an earlier run", False,
+                       f"'continuation of run {m.continuation_of}' but no run of {m.id} generated images"))
+
+    gm = cfg["gemini"]
+    model = m.model or gm["default_model"]
+    size = m.image_size or gm["default_image_size"]
     if not m.model:
         warnings.append(f"model not set in manifest; default {model} used")
     if not m.image_size:
         warnings.append(f"imageSize not set in manifest; default {size} used")
     prices = cfg["prices_usd_per_image"]
-    checks.append(("model allowed", model in prices and model in g["aspect_ratios"], model))
-    checks.append(("imageSize allowed", size in g["image_sizes"], size))
+    checks.append(("model allowed", model in prices and model in gm["aspect_ratios"], model))
+    checks.append(("imageSize allowed", size in gm["image_sizes"], size))
     price = prices.get(model, {}).get(size) if isinstance(prices.get(model), dict) else None
     checks.append(("price known (F-0044)", price is not None, f"USD {price}/image" if price is not None else f"no price for {model} {size}"))
     exp = prices.get("_expires")
-    if exp and utcnow().date().isoformat() > exp:
+    if exp and now.date().isoformat() > exp:
         warnings.append(f"price fact expired on {exp} (L6§5.3): estimate flagged")
-    min_mp = m.min_mp if m.min_mp is not None else cfg["guards"]["default_min_mp"]
+    min_mp = m.min_mp if m.min_mp is not None else g["default_min_mp"]
 
     rows: list[BatchRow] = []
     batch_path, batch_sha = None, ""
@@ -497,7 +584,7 @@ def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, real_run: bool) 
         if batch_path is not None:
             exists = batch_path.is_file()
             checks.append(("prompt batch exists", exists, m.batch_rel))
-            if real_run and exists:
+            if strict and exists:
                 root = resolve_in_repo(repo_root, cfg["paths"]["batch_root"])
                 checks.append(("prompt batch filed under " + cfg["paths"]["batch_root"], is_within(batch_path, root), m.batch_rel))
             if exists:
@@ -508,15 +595,17 @@ def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, real_run: bool) 
         checks.append(("prompt batch named with revision", False, "see manifest problems"))
     total = sum(r.image_count for r in rows)
     estimate = round(total * (price or 0.0), 4)
+    margin = g["cost_safety_margin"]
     if m.cost_cap is not None and price is not None:
-        checks.append(("estimate within cost cap", estimate <= m.cost_cap + 1e-9,
-                       f"USD {estimate:.3f} for {total} images vs cap USD {m.cost_cap:.2f}"))
-    return Plan(m, rows, model, size, min_mp, price, total, estimate, batch_path, batch_sha, checks, warnings)
+        checks.append((f"estimate + {margin:.0%} margin within cost cap", estimate * (1 + margin) <= m.cost_cap + 1e-9,
+                       f"USD {estimate:.3f} (+{margin:.0%} = {estimate * (1 + margin):.3f}) for {total} images vs cap USD {m.cost_cap:.2f}"))
+    return Plan(m, rows, model, size, min_mp, price, total, estimate, batch_path, batch_sha, run_number, checks, warnings)
 
 
-def print_plan(plan: Plan, cfg: dict, counter: AssetCounter, run_id: str, log: Callable, dry: bool) -> None:
+def print_plan(plan: Plan, cfg: dict, counter: AssetCounter, run_id: str, log: Callable, dry: bool, strict: bool) -> None:
     m = plan.manifest
-    log(("DRY RUN — no network calls" if dry else "PLAN") + f" · run {run_id}")
+    log(("DRY RUN — no network calls" + (" (strict: real-run checks)" if strict else "") if dry else "PLAN")
+        + f" · run {plan.run_number} · {run_id}")
     shown = m.path.relative_to(REPO_ROOT) if is_within(m.path, REPO_ROOT) else m.path
     log(f"manifest: {shown} · id {m.id or '?'} · risk {m.risk or '?'} · gate {m.gate or '?'}")
     log(f"prompt batch: {m.batch_rel or '?'} · revision r{m.batch_revision} · sha256 {plan.batch_sha256[:16] or '?'}…")
@@ -524,10 +613,11 @@ def print_plan(plan: Plan, cfg: dict, counter: AssetCounter, run_id: str, log: C
     price = f"USD {plan.price:.3f}" if plan.price is not None else "unknown"
     cap = f"USD {m.cost_cap:.2f}" if m.cost_cap is not None else "missing"
     log(f"rows: {len(plan.rows)} · images planned: {plan.total_images} · price/image {price} · "
-        f"estimated cost USD {plan.estimate:.3f} · cost cap {cap}")
+        f"estimated cost USD {plan.estimate:.3f} · cost cap {cap} (safety margin {cfg['guards']['cost_safety_margin']:.0%})")
     d = cfg["drive"]
-    log(f"drive path: media folder {d['media_folder_id']} / {d['generated_subfolder']} / {run_id}/ "
-        f"({'planned — not created in dry run' if dry else 'created at preflight'})")
+    target = d["generated_folder_id"] or f"the single app-created '{d['generated_subfolder']}' folder (created in My Drive root if none)"
+    log(f"drive path: {d['generated_subfolder']} = {target} / {run_id}/ "
+        f"({'planned — nothing created in dry run' if dry else 'resolved at preflight'})")
     log("files (asset numbers provisional until allocated at run time; extension from the returned image type):")
     ids = counter.peek(plan.total_images)
     k = 0
@@ -550,13 +640,19 @@ def print_plan(plan: Plan, cfg: dict, counter: AssetCounter, run_id: str, log: C
 # ---------------------------------------------------------------- Gemini
 @dataclass
 class GenResult:
-    kind: str  # image | blocked | noimage | error
+    kind: str  # image | blocked | noimage | error | ratelimit
     billed: bool = False
     data: bytes = b""
     mime: str = ""
     model_version: str = ""
     detail: str = ""
     settings: dict = field(default_factory=dict)
+    usage: dict = field(default_factory=dict)
+    notes: list = field(default_factory=list)
+
+
+USAGE_KEYS = {"prompt": "promptTokenCount", "candidates": "candidatesTokenCount",
+              "thoughts": "thoughtsTokenCount", "total": "totalTokenCount"}
 
 
 class GeminiClient:
@@ -572,104 +668,195 @@ class GeminiClient:
         try:
             resp = self.s.post(url, headers={self.cfg["api_key_header"]: self.key, "Content-Type": "application/json"},
                                json=body, timeout=self.cfg["timeout_s"])
-        except Exception as e:  # network-level failure
-            return GenResult("error", detail=self.redact(f"{type(e).__name__}: {e}"), settings=gen_cfg)
+        except Exception as e:  # network-level failure; a client timeout may still be billed (FND-9)
+            return GenResult("error", billed=_is_timeout(e), detail=self.redact(f"{type(e).__name__}: {e}"), settings=gen_cfg)
+        body_text = str(getattr(resp, "text", "") or "")
+        if resp.status_code == 429 or (resp.status_code != 200 and any(k in body_text for k in self.cfg["rate_limit_markers"])):
+            return GenResult("ratelimit", detail=self.redact(f"HTTP {resp.status_code}: {body_text[:300]}"), settings=gen_cfg)
         if resp.status_code != 200:
-            return GenResult("error", detail=self.redact(f"HTTP {resp.status_code}: {resp.text[:300]}"), settings=gen_cfg)
+            return GenResult("error", detail=self.redact(f"HTTP {resp.status_code}: {body_text[:300]}"), settings=gen_cfg)
         try:
             payload = resp.json()
         except Exception:
-            return GenResult("error", detail="HTTP 200 with a non-JSON body", settings=gen_cfg)
+            payload = None
+        if not isinstance(payload, dict):
+            return GenResult("error", billed=True, detail="HTTP 200 with a body that is not a JSON object", settings=gen_cfg)
+        try:
+            return self._parse(payload, gen_cfg)
+        except Exception as e:  # malformed structure: count as billed error, never crash the run
+            return GenResult("error", billed=True, detail=f"malformed response ({type(e).__name__})", settings=gen_cfg)
+
+    def _parse(self, payload: dict, gen_cfg: dict) -> GenResult:
         version = str(payload.get("modelVersion") or "")
+        um = payload.get("usageMetadata") or {}
+        usage = {k: int(um.get(v) or 0) for k, v in USAGE_KEYS.items()} if isinstance(um, dict) else {}
         block = (payload.get("promptFeedback") or {}).get("blockReason")
         cands = payload.get("candidates") or []
         finish = (cands[0].get("finishReason") if cands else "") or ""
         if block or finish in self.cfg["safety_finish_reasons"]:
-            return GenResult("blocked", billed=True, model_version=version, settings=gen_cfg,
+            return GenResult("blocked", billed=True, model_version=version, settings=gen_cfg, usage=usage,
                              detail=f"blockReason={block or '-'} finishReason={finish or '-'}")
-        for part in ((cands[0].get("content") or {}).get("parts") or []) if cands else []:
+        parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
+        images, thought_images = [], 0
+        for part in parts:
             inline = part.get("inlineData") or part.get("inline_data")
-            if inline and inline.get("data"):
-                try:
-                    data = base64.b64decode(inline["data"], validate=True)
-                except Exception:
-                    return GenResult("error", billed=True, detail="image data is not valid base64", settings=gen_cfg)
-                return GenResult("image", billed=True, data=data, settings=gen_cfg, model_version=version,
-                                 mime=str(inline.get("mimeType") or inline.get("mime_type") or ""))
-        return GenResult("noimage", billed=True, model_version=version, settings=gen_cfg,
-                         detail=f"no image part (finishReason={finish or '-'})")
+            if not (inline and inline.get("data")):
+                continue
+            if part.get("thought") is True:  # interim "thinking" image — never the deliverable (FND-10)
+                thought_images += 1
+                continue
+            images.append(inline)
+        notes = []
+        if thought_images:
+            notes.append(f"{thought_images} thought image part(s) skipped")
+        if len(images) > 1:
+            notes.append(f"{len(images)} image parts returned; last kept")
+        if not images:
+            return GenResult("noimage", billed=True, model_version=version, settings=gen_cfg, usage=usage, notes=notes,
+                             detail=f"no final image part (finishReason={finish or '-'})")
+        inline = images[-1]
+        try:
+            data = base64.b64decode(inline["data"], validate=True)
+        except Exception:
+            return GenResult("error", billed=True, detail="image data is not valid base64", settings=gen_cfg, usage=usage)
+        return GenResult("image", billed=True, data=data, settings=gen_cfg, model_version=version, usage=usage,
+                         notes=notes, mime=str(inline.get("mimeType") or inline.get("mime_type") or ""))
 
 
 # ---------------------------------------------------------------- Drive
 class DriveClient:
     FOLDER = "application/vnd.google-apps.folder"
+    RATE_REASONS = ("rateLimitExceeded", "userRateLimitExceeded", "RESOURCE_EXHAUSTED")
 
     def __init__(self, session, cfg: dict, client_id: str, client_secret: str, refresh_token: str,
-                 redact: Redactor, sleep: Callable = time.sleep) -> None:
-        self.s, self.cfg, self.redact, self.sleep = session, cfg["drive"], redact, sleep
+                 redact: Redactor, sleep: Callable = time.sleep, clock: Callable = time.monotonic) -> None:
+        self.s, self.cfg, self.redact, self.sleep, self.clock = session, cfg["drive"], redact, sleep, clock
         self._cid, self._csec, self._rt = client_id, client_secret, refresh_token
         self._token = ""
+        self._expires_at = 0.0
+        self.refreshes = 0
 
-    def _call(self, method: str, url: str, what: str, **kw):
-        last = ""
-        for attempt in range(self.cfg["max_retries"] + 1):
+    def _rate_limited(self, resp) -> bool:
+        if resp.status_code == 429:
+            return True
+        return resp.status_code == 403 and any(r in str(getattr(resp, "text", "")) for r in self.RATE_REASONS)
+
+    def _json(self, resp, what: str) -> dict:
+        try:
+            data = resp.json()
+        except Exception:
+            data = None
+        if not isinstance(data, dict):
+            raise UnexpectedState(f"Drive {what}: response is not a JSON object")
+        return data
+
+    def _ensure_token(self) -> None:
+        if not self._token or self.clock() >= self._expires_at - self.cfg["token_refresh_margin_s"]:
+            self.refresh()
+
+    def _call(self, method: str, url: str, what: str, auth: bool = True, headers: dict | None = None,
+              gone: tuple = (), **kw):
+        last, attempt, refreshed_on_401 = "", 0, False
+        while True:
+            if auth:
+                self._ensure_token()
+            h = dict(headers or {})
+            if auth:
+                h["Authorization"] = f"Bearer {self._token}"
             try:
-                resp = getattr(self.s, method)(url, timeout=self.cfg["timeout_s"], **kw)
+                resp = getattr(self.s, method)(url, headers=h, timeout=self.cfg["timeout_s"], **kw)
             except Exception as e:
                 last = self.redact(f"{type(e).__name__}: {e}")
             else:
                 if resp.status_code < 300:
                     return resp
-                last = self.redact(f"HTTP {resp.status_code}: {resp.text[:300]}")
-                if resp.status_code not in (429, 500, 502, 503, 504):
-                    break
-            if attempt < self.cfg["max_retries"]:
-                self.sleep(2 ** (attempt + 1))
-        raise UnexpectedState(f"Drive {what} failed: {last}")
-
-    def _auth(self) -> dict:
-        return {"Authorization": f"Bearer {self._token}"}
+                if resp.status_code == 401 and auth and not refreshed_on_401:
+                    refreshed_on_401 = True
+                    self.refresh()  # token invalidated early: refresh once and retry (FND-1)
+                    continue
+                if resp.status_code in gone:
+                    raise _SessionGone(f"HTTP {resp.status_code}")
+                if self._rate_limited(resp):  # DR-0062: rate limit stops the run
+                    raise StopRun(self.redact(f"Drive rate limit during {what}: HTTP {resp.status_code}"))
+                last = self.redact(f"HTTP {resp.status_code}: {str(getattr(resp, 'text', ''))[:300]}")
+                if resp.status_code not in (500, 502, 503, 504):
+                    raise UnexpectedState(f"Drive {what} failed: {last}")
+            if attempt >= self.cfg["max_retries"]:
+                raise UnexpectedState(f"Drive {what} failed: {last}")
+            attempt += 1
+            self.sleep(2 ** attempt)
 
     def refresh(self) -> None:
-        resp = self._call("post", self.cfg["token_url"], "token refresh", data={
+        resp = self._call("post", self.cfg["token_url"], "token refresh", auth=False, data={
             "client_id": self._cid, "client_secret": self._csec,
             "refresh_token": self._rt, "grant_type": "refresh_token"})
-        tok = (resp.json() or {}).get("access_token", "")
+        data = self._json(resp, "token refresh")
+        tok = data.get("access_token", "")
         if not tok:
             raise UnexpectedState("Drive token refresh returned no access token")
-        self._token = tok
         self.redact.add(tok)
+        self._token = tok
+        try:
+            life = float(data.get("expires_in") or 3600)
+        except (TypeError, ValueError):
+            life = 3600.0
+        self._expires_at = self.clock() + life
+        self.refreshes += 1
 
-    def find_child_folder(self, parent: str, name: str) -> str:
-        q = f"'{parent}' in parents and name = '{name}' and mimeType = '{self.FOLDER}' and trashed = false"
-        resp = self._call("get", self.cfg["api_base"] + "/files", "folder lookup", headers=self._auth(), params={
-            "q": q, "fields": "files(id,name)", "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"})
-        files = (resp.json() or {}).get("files", [])
-        if len(files) != 1:
-            raise UnexpectedState(f"expected exactly one '{name}' folder in {parent}, found {len(files)}")
-        return files[0]["id"]
+    def resolve_generated_folder(self) -> tuple[str, str]:
+        """DR-0060: configured ID, else the single app-created folder by name, else create it in My Drive root.
+        Returns (folder id, how)."""
+        fid = self.cfg.get("generated_folder_id") or ""
+        name = self.cfg["generated_subfolder"]
+        if fid:
+            resp = self._call("get", f"{self.cfg['api_base']}/files/{fid}", "folder check",
+                              params={"fields": "id,name,mimeType,trashed", "supportsAllDrives": "true"})
+            meta = self._json(resp, "folder check")
+            if meta.get("mimeType") != self.FOLDER or meta.get("trashed"):
+                raise UnexpectedState(f"configured generated_folder_id {fid} is not a live folder")
+            return fid, "configured"
+        q = f"name = '{name}' and mimeType = '{self.FOLDER}' and trashed = false"
+        resp = self._call("get", self.cfg["api_base"] + "/files", "folder lookup",
+                          params={"q": q, "fields": "files(id,name)", "spaces": "drive"})
+        files = self._json(resp, "folder lookup").get("files", [])
+        if len(files) > 1:
+            raise UnexpectedState(f"{len(files)} app-created '{name}' folders found; set drive.generated_folder_id")
+        if len(files) == 1:
+            return files[0]["id"], "found (app-created)"
+        return self.create_folder(None, name), "created in My Drive root"
 
-    def create_folder(self, parent: str, name: str) -> str:
-        resp = self._call("post", self.cfg["api_base"] + "/files", "folder create", headers=self._auth(),
-                          params={"supportsAllDrives": "true", "fields": "id"},
-                          json={"name": name, "mimeType": self.FOLDER, "parents": [parent]})
-        return resp.json()["id"]
+    def create_folder(self, parent: str | None, name: str) -> str:
+        meta: dict = {"name": name, "mimeType": self.FOLDER}
+        if parent:
+            meta["parents"] = [parent]
+        resp = self._call("post", self.cfg["api_base"] + "/files", "folder create",
+                          params={"supportsAllDrives": "true", "fields": "id"}, json=meta)
+        fid = self._json(resp, "folder create").get("id")
+        if not fid:
+            raise UnexpectedState("Drive folder create returned no id")
+        return fid
 
     def upload(self, parent: str, name: str, data: bytes, mime: str, description: str) -> str:
-        init = self._call("post", self.cfg["upload_base"] + "/files", "upload init",
-                          headers={**self._auth(), "X-Upload-Content-Type": mime or "application/octet-stream",
-                                   "X-Upload-Content-Length": str(len(data))},
-                          params={"uploadType": "resumable", "supportsAllDrives": "true", "fields": "id"},
-                          json={"name": name, "parents": [parent], "description": description})
-        loc = init.headers.get("Location") or init.headers.get("location")
-        if not loc:
-            raise UnexpectedState("Drive upload init returned no session URL")
-        resp = self._call("put", loc, "upload", headers={**self._auth(), "Content-Type": mime or "application/octet-stream"},
-                          data=data)
-        fid = (resp.json() or {}).get("id")
-        if not fid:
-            raise UnexpectedState("Drive upload returned no file id")
-        return fid
+        ctype = mime or "application/octet-stream"
+        for session_try in range(2):  # restart the resumable session once if it was invalidated
+            init = self._call("post", self.cfg["upload_base"] + "/files", "upload init",
+                              headers={"X-Upload-Content-Type": ctype, "X-Upload-Content-Length": str(len(data))},
+                              params={"uploadType": "resumable", "supportsAllDrives": "true", "fields": "id"},
+                              json={"name": name, "parents": [parent], "description": description})
+            loc = init.headers.get("Location") or init.headers.get("location")
+            if not loc:
+                raise UnexpectedState("Drive upload init returned no session URL")
+            try:
+                resp = self._call("put", loc, "upload", headers={"Content-Type": ctype}, data=data, gone=(404, 410))
+            except _SessionGone:
+                if session_try == 0:
+                    continue
+                raise UnexpectedState("Drive upload session invalidated twice")
+            fid = self._json(resp, "upload").get("id")
+            if not fid:
+                raise UnexpectedState("Drive upload returned no file id")
+            return fid
+        raise UnexpectedState("Drive upload failed")  # pragma: no cover
 
 
 # ---------------------------------------------------------------- run
@@ -691,6 +878,7 @@ class Stats:
     noimage: int = 0
     spent: float = 0.0
     consecutive_errors: int = 0
+    tokens: dict = field(default_factory=lambda: {k: 0 for k in USAGE_KEYS})
     per_row: dict = field(default_factory=dict)
     failures: list = field(default_factory=list)
     undersize: list = field(default_factory=list)
@@ -704,10 +892,10 @@ class Runner:
         self.stats = Stats()
         runs = resolve_in_repo(repo_root, cfg["paths"]["runs_dir"])
         runs.mkdir(parents=True, exist_ok=True)
-        stem = f"{plan.manifest.id}__run-{run_id.rsplit('-', 1)[-1]}"
+        stem = f"{plan.manifest.id}__run-{plan.run_number}-{run_id.rsplit('-', 1)[-1]}"
         self.prov_path = runs / f"{stem}-provenance__r1.csv"
-        self.summary_path = runs / f"{stem}-summary__r1.md"
-        self.folder_id = ""
+        self.runlog_path = runs / f"{stem}-runlog__r1.md"
+        self.gen_folder_id, self.gen_folder_how, self.folder_id = "", "", ""
         self.started = utcnow()
 
     def _write_row(self, fh, writer, row: dict) -> None:
@@ -722,47 +910,54 @@ class Runner:
     def run(self) -> tuple[int, str]:
         p, g, st = self.plan, self.cfg["guards"], self.stats
         cap = p.manifest.cost_cap or 0.0
+        margin = g["cost_safety_margin"]
         with self.prov_path.open("w", encoding="utf-8", newline="") as fh:
             writer = csv.DictWriter(fh, fieldnames=PROVENANCE_COLUMNS)
             writer.writeheader()
             fh.flush()
             # preflight: Drive auth + folders before spending anything (L5§4.1)
             self.drive.refresh()
-            gen_folder = self.drive.find_child_folder(self.cfg["drive"]["media_folder_id"], self.cfg["drive"]["generated_subfolder"])
-            self.folder_id = self.drive.create_folder(gen_folder, self.run_id)
-            self.log(f"drive: created {self.cfg['drive']['generated_subfolder']}/{self.run_id} ({self.folder_id})")
+            self.gen_folder_id, self.gen_folder_how = self.drive.resolve_generated_folder()
+            self.log(f"drive: {self.cfg['drive']['generated_subfolder']} = {self.gen_folder_id} ({self.gen_folder_how})")
+            self.folder_id = self.drive.create_folder(self.gen_folder_id, self.run_id)
+            self.log(f"drive: created {self.cfg['drive']['generated_subfolder']}/{self.run_id} = {self.folder_id}")
             for r in p.rows:
                 key = (r.shot_id, r.variant)
                 st.per_row[key] = [r.image_count, 0, 0]  # planned, generated, blocked
                 sent, avoid = build_prompt(r.prompt, r.negative_prompt)  # fixed for the run (RS-PS-04§2.2)
                 for i in range(1, r.image_count + 1):
                     while True:
-                        if st.spent + p.price > cap + 1e-9:
+                        if (st.spent + p.price) * (1 + margin) > cap + 1e-9:
                             raise StopRun(f"cost cap: next image (USD {p.price:.3f}) would exceed cap USD {cap:.2f} "
-                                          f"(spent estimate USD {st.spent:.3f})")
+                                          f"with the {margin:.0%} safety margin (spent estimate USD {st.spent:.3f})")
                         st.attempts += 1
                         res = self.gemini.generate(p.model, sent, r.aspect_ratio, p.image_size, r.seed)
                         if res.billed:
                             st.spent = round(st.spent + p.price, 6)
+                        for k in USAGE_KEYS:
+                            st.tokens[k] += int(res.usage.get(k, 0))
+                        if res.kind == "ratelimit":
+                            self._fail(r, i, "rate-limit", res.detail)
+                            raise StopRun(f"Gemini rate limit / quota: {res.detail}")
                         if res.kind == "image":
                             st.consecutive_errors = 0
                             self._store(fh, writer, r, i, sent, avoid, res)
                             st.per_row[key][1] += 1
+                            self._check_block_rate()
                             break
                         if res.kind == "blocked":
                             st.blocked += 1
                             st.per_row[key][2] += 1
                             self._fail(r, i, "safety-block", res.detail)
-                            if st.blocked / st.attempts > g["max_block_rate"]:
-                                raise StopRun(f"safety block rate {st.blocked}/{st.attempts} = "
-                                              f"{st.blocked / st.attempts:.0%} > {g['max_block_rate']:.0%}")
+                            self._check_block_rate()
                             break  # prompts are never edited mid-run; the slot stays unfilled
                         if res.kind == "noimage":
                             st.noimage += 1
                         else:
                             st.errors += 1
                         st.consecutive_errors += 1
-                        self._fail(r, i, res.kind, res.detail)
+                        self._fail(r, i, res.kind, res.detail + (f" ({'; '.join(res.notes)})" if res.notes else ""))
+                        self._check_block_rate()
                         if st.consecutive_errors >= g["max_consecutive_errors"]:
                             raise StopRun(f"{st.consecutive_errors} consecutive API errors")
                         back = g["retry_backoff_s"]
@@ -770,9 +965,15 @@ class Runner:
         gaps = sum(v[0] - v[1] for v in st.per_row.values())
         return (EXIT_GAPS if gaps else EXIT_OK), ("COMPLETE-WITH-GAPS" if gaps else "COMPLETE")
 
+    def _check_block_rate(self) -> None:
+        st, g = self.stats, self.cfg["guards"]
+        if st.blocked and st.attempts >= g["block_rate_min_attempts"] and st.blocked / st.attempts > g["max_block_rate"]:
+            raise StopRun(f"safety block rate {st.blocked}/{st.attempts} = {st.blocked / st.attempts:.0%} > "
+                          f"{g['max_block_rate']:.0%} (checked from attempt {g['block_rate_min_attempts']}, DR-0062)")
+
     def _store(self, fh, writer, r: BatchRow, i: int, sent: str, avoid: str, res: GenResult) -> None:
         p, st, g = self.plan, self.stats, self.cfg["guards"]
-        notes = []
+        notes = list(res.notes)
         try:
             w, h, fmt = measure(res.data)
         except Exception as e:
@@ -783,66 +984,81 @@ class Runner:
             notes.append(f"mime {res.mime} but bytes are {fmt}")
         ext = EXT.get(fmt) or EXT.get(mime_fmt) or "bin"
         mp = round(w * h / 1_000_000, 3)
-        asset = self.counter.allocate()  # persisted before use: never reused
-        name = f"{asset}_{slugify(r.shot_id, 'v' + r.variant, f'i{i}')}.{ext}"
-        now = utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-        st.generated += 1
         row = {
-            "asset_id": asset, "file_name": name, "shot_id": r.shot_id, "variant": r.variant, "image_index": i,
+            "asset_id": "", "file_name": "", "shot_id": r.shot_id, "variant": r.variant, "image_index": i,
             "pilot": "yes" if r.pilot else "no", "prompt_sent": sent, "negative_prompt_sent": avoid,
             "parameters": r.parameters, "tool": self.cfg["gemini"]["tool_name"], "model": p.model,
             "model_version": res.model_version or "n/s", "aspect_ratio": r.aspect_ratio,
             "image_size_requested": p.image_size, "settings_sent": json.dumps(res.settings, sort_keys=True),
             "width": w, "height": h, "mp": mp, "mime": res.mime or "n/s", "detected_format": fmt or "n/s",
             "bytes": len(res.data), "sha256": hashlib.sha256(res.data).hexdigest(),
-            "seed": r.seed if r.seed is not None else "n/a", "datetime_utc": now, "run_id": self.run_id,
-            "manifest_id": p.manifest.id, "cost_estimate_usd": f"{p.price:.3f}", "drive_file_id": "",
-            "post_processing": "none", "notes": "",
+            "seed": r.seed if r.seed is not None else "n/a", "datetime_utc": utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "run_id": self.run_id, "manifest_id": p.manifest.id, "cost_estimate_usd": f"{p.price:.3f}",
+            "prompt_tokens": res.usage.get("prompt", "n/s"), "candidates_tokens": res.usage.get("candidates", "n/s"),
+            "thoughts_tokens": res.usage.get("thoughts", "n/s"),
+            "drive_file_id": "", "post_processing": "none", "notes": "",
         }
         try:
+            row["asset_id"] = self.counter.allocate()  # persisted before use: never reused
+            row["file_name"] = f"{row['asset_id']}_{slugify(r.shot_id, 'v' + r.variant, f'i{i}')}.{ext}"
+            st.generated += 1
             row["drive_file_id"] = self.drive.upload(
-                self.folder_id, name, res.data, res.mime,
+                self.folder_id, row["file_name"], res.data, res.mime,
                 f"{p.manifest.id} · run {self.run_id} · {r.shot_id}/{r.variant} #{i} · provenance in Git")
-        except UnexpectedState:
-            row["drive_file_id"] = "UPLOAD-FAILED"
-            row["notes"] = "; ".join(notes + ["upload failed — image not stored"])
-            self._write_row(fh, writer, row)
+        except BaseException as e:  # FND-5: whatever happens after allocation, the row is written
+            if row["asset_id"]:
+                failed = isinstance(e, (UnexpectedState, StopRun))
+                row["drive_file_id"] = "UPLOAD-FAILED" if failed else "UNKNOWN"
+                row["notes"] = "; ".join(notes + ["upload failed — image not stored" if failed
+                                                  else f"interrupted during upload ({type(e).__name__}) — check Drive"])
+                self._write_row(fh, writer, row)
             raise
         if mp < p.min_mp:
             notes.append(f"below min MP {p.min_mp}")
-            st.undersize.append((asset, w, h, mp))
+            st.undersize.append((row["asset_id"], w, h, mp))
         row["notes"] = "; ".join(notes)
         self._write_row(fh, writer, row)
-        self.log(f"  ok {name} {w}x{h} ({mp} MP) {res.mime} → drive {row['drive_file_id']}")
+        self.log(f"  ok {row['file_name']} {w}x{h} ({mp} MP) {res.mime} → drive {row['drive_file_id']}")
         if st.generated <= g["min_mp_check_first_n"] and mp < p.min_mp:
-            raise StopRun(f"under-size: {asset} is {w}x{h} = {mp} MP < min {p.min_mp} MP "
+            raise StopRun(f"under-size: {row['asset_id']} is {w}x{h} = {mp} MP < min {p.min_mp} MP "
                           f"(image {st.generated} of the first {g['min_mp_check_first_n']}; imageSize {p.image_size} likely ignored)")
 
-    def write_summary(self, outcome: str, code: int, reason: str = "") -> str:
+    def write_runlog(self, outcome: str, code: int, reason: str = "") -> str:
         p, st, m = self.plan, self.stats, self.plan.manifest
         planned = p.total_images
         unfilled = planned - st.generated
+        rel = m.path.relative_to(self.repo_root) if is_within(m.path, self.repo_root) else m.path
+        gh = os.environ
+        wf = (f"{gh.get('GITHUB_SERVER_URL', 'https://github.com')}/{gh['GITHUB_REPOSITORY']}/actions/runs/{gh['GITHUB_RUN_ID']}"
+              if gh.get("GITHUB_RUN_ID") and gh.get("GITHUB_REPOSITORY") else "local")
         lines = [
-            f"# Run summary — {self.run_id}", "",
-            f"- manifest: {m.id} ({m.path.relative_to(self.repo_root) if is_within(m.path, self.repo_root) else m.path}) · checksum {m.checksum_declared}",
-            f"- approvals: {m.approvals_line}",
-            f"- prompt batch: {m.batch_rel} (r{m.batch_revision}) · sha256 {p.batch_sha256}",
+            f"=== RUNLOG {m.id} run {p.run_number} ===",
+            f"from: OPERATOR (ps-generate runner)   to: ORCH-{self.cfg['project']}",
+            f"project: {self.cfg['project']}   risk: {m.risk}",
+            f"stamp: {self.cfg.get('stamp', '')}",
+            f"refs: {m.id} · run id {self.run_id} · prompt batch {m.batch_rel} (r{m.batch_revision}) · workflow {wf}",
+            f"outcome: {outcome}" + (f" — {reason}" if reason else "") + f" · exit code {code}",
+            f"planned: {planned}",
+            f"generated: {st.generated}",
+            "",
+            f"- manifest: {rel} · checksum {m.checksum_declared} · gate {m.gate}",
+            f"- {m.approvals_line}",
+            f"- prompt batch sha256 {p.batch_sha256}",
             f"- model: {p.model} · imageSize {p.image_size} · min MP {p.min_mp} · tool {self.cfg['gemini']['tool_name']}",
             f"- started: {self.started.strftime('%Y-%m-%dT%H:%M:%SZ')} · ended: {utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')}",
-            f"- outcome: **{outcome}**" + (f" — {reason}" if reason else "") + f" · exit code {code}",
-            f"- drive folder: {self.cfg['drive']['generated_subfolder']}/{self.run_id} ({self.folder_id or 'not created'})",
+            f"- drive {self.cfg['drive']['generated_subfolder']} folder ID: {self.gen_folder_id or 'not resolved'}"
+            + (f" ({self.gen_folder_how})" if self.gen_folder_how else ""),
+            f"- drive run folder: {self.cfg['drive']['generated_subfolder']}/{self.run_id} · ID {self.folder_id or 'not created'}",
             f"- provenance: {self.prov_path.name}",
-        ]
-        gh = os.environ
-        if gh.get("GITHUB_RUN_ID") and gh.get("GITHUB_REPOSITORY"):
-            lines.append(f"- workflow run: {gh.get('GITHUB_SERVER_URL', 'https://github.com')}/{gh['GITHUB_REPOSITORY']}/actions/runs/{gh['GITHUB_RUN_ID']}")
-        lines += [
             "", "## Counts (RS-PS-04§3.1)", "",
             "| planned | generated | unfilled | API calls | safety blocks | API errors | no-image responses | cost estimate USD | cost cap USD |",
             "|---|---|---|---|---|---|---|---|---|",
             f"| {planned} | {st.generated} | {unfilled} | {st.attempts} | {st.blocked} | {st.errors} | {st.noimage} | {st.spent:.3f} | {m.cost_cap:.2f} |",
-            "", "Cost estimate = F-0044 per-image price × every HTTP 200 response (images, blocks, no-image); "
-            "thinking tokens and HTTP errors are not included — reconcile with the Google billing console.",
+            "", f"Tokens (usageMetadata, all calls): prompt {st.tokens['prompt']} · candidates {st.tokens['candidates']} · "
+            f"thoughts {st.tokens['thoughts']} · total {st.tokens['total']}",
+            "", "Cost estimate = F-0044 per-image price × every billed call (HTTP 200 responses and client timeouts); "
+            f"guard applies a {self.cfg['guards']['cost_safety_margin']:.0%} safety margin. Thinking tokens are priced "
+            "separately by Google — reconcile with the billing console.",
             "", "## Per row", "", "| shot ID | variant | planned | generated | blocked |", "|---|---|---|---|---|",
         ]
         for r in p.rows:
@@ -856,9 +1072,9 @@ class Runner:
             lines.append("none")
         if st.undersize:
             lines += ["", "## Below minimum MP", ""] + [f"- {a}: {w}x{h} = {mp} MP" for a, w, h, mp in st.undersize]
-        lines.append("")
+        lines += ["", "=== END RUNLOG ===", ""]
         text = self.log.redact("\n".join(lines))
-        self.summary_path.write_text(text, encoding="utf-8")
+        self.runlog_path.write_text(text, encoding="utf-8")
         step = os.environ.get("GITHUB_STEP_SUMMARY")
         if step:
             with open(step, "a", encoding="utf-8") as fh:
@@ -867,16 +1083,35 @@ class Runner:
 
 
 # ---------------------------------------------------------------- main
-def _sigterm(signum, frame):  # let finally-blocks write the summary on cancellation
+def _sigterm(signum, frame):  # let finally-blocks write the RUNLOG on cancellation
     raise SystemExit(EXIT_UNEXPECTED)
+
+
+def read_secrets(cfg: dict, env: dict, redact: Redactor) -> tuple[dict, list[str]]:
+    """Strip secret values; refuse missing ones and any with internal whitespace (FND-5b).
+    Raw and stripped forms are registered with the redactor before anything else happens."""
+    names = (cfg["gemini"]["api_key_env"], cfg["drive"]["client_id_env"],
+             cfg["drive"]["client_secret_env"], cfg["drive"]["refresh_token_env"])
+    vals, problems = {}, []
+    for n in names:
+        raw = env.get(n) or ""
+        redact.add(raw)
+        v = raw.strip()
+        if not v:
+            problems.append(f"{n} not set")
+        elif re.search(r"\s", v):
+            problems.append(f"{n} contains whitespace inside the value")
+        vals[n] = v
+    return vals, problems
 
 
 def main(argv: list[str] | None = None, *, session=None, env: dict | None = None,
          repo_root: Path | None = None, config: dict | None = None, sleep: Callable = time.sleep,
-         now: dt.datetime | None = None) -> int:
+         now: dt.datetime | None = None, clock: Callable = time.monotonic) -> int:
     ap = argparse.ArgumentParser(description="PS-MAIN Gemini generation runner (RS-PS-04)")
     ap.add_argument("manifest", help="repository-relative path to the manifest")
     ap.add_argument("--dry-run", action="store_true", help="validate and print the plan; no network calls")
+    ap.add_argument("--strict", action="store_true", help="with --dry-run: apply every real-run check (CI preflight)")
     ap.add_argument("--config", help="config JSON (default tools/config/ps-generate.json)")
     args = ap.parse_args(argv)
 
@@ -884,9 +1119,7 @@ def main(argv: list[str] | None = None, *, session=None, env: dict | None = None
     repo_root = (repo_root or REPO_ROOT).resolve()
     cfg = config or load_config(Path(args.config) if args.config else None)
     redact = Redactor()
-    for name in (cfg["gemini"]["api_key_env"], cfg["drive"]["client_id_env"],
-                 cfg["drive"]["client_secret_env"], cfg["drive"]["refresh_token_env"]):
-        redact.add(env.get(name))
+    secrets, secret_problems = read_secrets(cfg, env, redact)
     log = Log(redact)
 
     try:
@@ -898,29 +1131,27 @@ def main(argv: list[str] | None = None, *, session=None, env: dict | None = None
         log(f"REFUSED: manifest not found: {args.manifest}")
         return EXIT_REFUSED
 
-    plan = build_plan(mpath, cfg, repo_root, real_run=not args.dry_run)
-    stamp = (now or utcnow()).strftime("%Y%m%dT%H%M%SZ")
-    run_id = f"{plan.manifest.id or 'UNKNOWN'}-{stamp}"
+    now = now or utcnow()
+    strict = args.strict or not args.dry_run
+    plan = build_plan(mpath, cfg, repo_root, strict=strict, now=now)
+    run_id = f"{plan.manifest.id or 'UNKNOWN'}-run{plan.run_number}-{now.strftime('%Y%m%dT%H%M%SZ')}"
     counter = AssetCounter(resolve_in_repo(repo_root, cfg["paths"]["counter"]), cfg["project"],
                            [resolve_in_repo(repo_root, d) for d in cfg["paths"]["id_scan_dirs"]])
-    print_plan(plan, cfg, counter, run_id, log, dry=args.dry_run)
+    print_plan(plan, cfg, counter, run_id, log, dry=args.dry_run, strict=strict)
     if args.dry_run:
         return EXIT_OK if plan.ok else EXIT_REFUSED
     if not plan.ok:
         return EXIT_REFUSED
-
-    missing = [n for n in (cfg["gemini"]["api_key_env"], cfg["drive"]["client_id_env"],
-                           cfg["drive"]["client_secret_env"], cfg["drive"]["refresh_token_env"]) if not env.get(n)]
-    if missing:
-        log(f"REFUSED: environment variables not set: {', '.join(missing)}")
+    if secret_problems:
+        log("REFUSED: " + "; ".join(secret_problems))
         return EXIT_REFUSED
 
     if session is None:
         import requests
         session = requests.Session()
-    gemini = GeminiClient(session, cfg, env[cfg["gemini"]["api_key_env"]], redact)
-    drive = DriveClient(session, cfg, env[cfg["drive"]["client_id_env"]], env[cfg["drive"]["client_secret_env"]],
-                        env[cfg["drive"]["refresh_token_env"]], redact, sleep=sleep)
+    gemini = GeminiClient(session, cfg, secrets[cfg["gemini"]["api_key_env"]], redact)
+    drive = DriveClient(session, cfg, secrets[cfg["drive"]["client_id_env"]], secrets[cfg["drive"]["client_secret_env"]],
+                        secrets[cfg["drive"]["refresh_token_env"]], redact, sleep=sleep, clock=clock)
     runner = Runner(plan, cfg, repo_root, run_id, gemini, drive, counter, log, sleep=sleep)
     old = signal.signal(signal.SIGTERM, _sigterm) if hasattr(signal, "SIGTERM") else None
     code, outcome, reason = EXIT_UNEXPECTED, "FAILED", ""
@@ -937,7 +1168,7 @@ def main(argv: list[str] | None = None, *, session=None, env: dict | None = None
     finally:
         if old is not None:
             signal.signal(signal.SIGTERM, old)
-        log(runner.write_summary(outcome, code, redact(reason)))
+        log(runner.write_runlog(outcome, code, redact(reason)))
     if reason:
         log(f"{outcome}: {reason}")
     return code
