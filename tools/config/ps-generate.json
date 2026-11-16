@@ -40,7 +40,7 @@
   "drive": {
     "_comment": "DR-0060: scope drive.file - the app sees only folders/files it created. generated_folder_id empty = find the single app-created folder named generated_subfolder, or create it in My Drive root.",
     "scope": "https://www.googleapis.com/auth/drive.file",
-    "generated_folder_id": "1mC0Tjx51eo4Y8y9fJQ29E9CYiaP1CbDW",
+    "generated_folder_id": "",
     "generated_subfolder": "01-generated",
     "token_url": "https://oauth2.googleapis.com/token",
     "api_base": "https://www.googleapis.com/drive/v3",
