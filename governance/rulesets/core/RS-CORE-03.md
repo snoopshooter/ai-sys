@@ -1,13 +1,13 @@
 ---
 id: RS-CORE-03
 title: A1 Audit (same provider)
-version: 1.0.0
+version: 1.1.0
 level: ruleset
 domain: CORE
 depends: [L4, L6]
 applies_to: [execution]
 risk: R1
-status: ratified
+status: proposed
 purpose: Independently verify an output against its brief, rule set and law; report cited findings and a verdict.
 ---
 # RS-CORE-03 — A1 Audit
@@ -23,7 +23,7 @@ purpose: Independently verify an output against its brief, rule set and law; rep
 **§3.2** Judge each acceptance criterion yourself — do not trust the Output Report's ticks; check the evidence.
 **§3.3** Check compliance with the artifact's rule set: procedure followed, its criteria met.
 **§3.4** Check L6 and K§13.
-**§3.5** Check factual claims: do the sources exist and say what is claimed? Unverifiable claims are findings.
+**§3.5** Check factual claims: do the sources exist and say what is claimed? Unverifiable claims are findings. For research outputs, A1 re-reads every price, licence, policy and eligibility row from the original page in a browser where available; where it cannot, it says so and flags the row for the cross-check.
 **§3.6** For batches, apply sampling (L4§4) and record the sampled IDs.
 **§3.7** Classify findings (L4§5) and decide the verdict (L4§6).
 **§3.8** Never rewrite the output; give a fix direction only.
