@@ -33,10 +33,9 @@ Images are never committed to Git.
    - Then run `python3 tools/gdrive_oauth_setup.py exchange --client-id <ID> --repo <owner>/<repo> --verify`. It pipes the refresh token into `gh secret set GDRIVE_REFRESH_TOKEN` without showing it.
    - `--verify` finds or creates the app-owned `01-generated` folder and prints its ID.
    - With this route, `GDRIVE_CLIENT_ID` and `GDRIVE_CLIENT_SECRET` must be the Desktop client.
-5. **The `01-generated` folder.** The runner uses `drive.generated_folder_id` from `tools/config/ps-generate.json` if it is set. Otherwise it looks for the single folder named `01-generated` that the app created. If there is none, it creates one in My Drive root on the first run and records its ID in the RUNLOG.
-   - The orchestrator may then move that folder under `AI Agents System / PS-MAIN / media`. The app keeps access after a move (DR-0060).
-   - Optionally, put the folder's ID in `generated_folder_id`.
-   - If two app-created `01-generated` folders exist, the run halts before spending anything.
+5. **The `01-generated` folder.** `drive.generated_folder_id` in `tools/config/ps-generate.json` is pinned to `1mC0Tjx51eo4Y8y9fJQ29E9CYiaP1CbDW` (DR-0075): the app-created folder from the canary run, now under `AI Agents System / PS-MAIN / media`. The app keeps access after a move (DR-0060).
+   - With an ID set, the runner checks at preflight that it is a live folder, not trashed. If it is missing or trashed, the run halts before spending anything. It never searches by name and never creates a folder in My Drive root.
+   - With the ID empty (r2 behaviour), it looks for the single folder named `01-generated` that the app created. If there is none, it creates one in My Drive root and records its ID in the RUNLOG. If two exist, the run halts before spending anything.
 
 The workflow uses exactly the four secrets `GEMINI_API_KEY`, `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET` and `GDRIVE_REFRESH_TOKEN`. Leading and trailing whitespace in a secret is stripped. A secret with whitespace inside it is refused.
 
@@ -44,8 +43,14 @@ The workflow uses exactly the four secrets `GEMINI_API_KEY`, `GDRIVE_CLIENT_ID`,
 
 1. The manifest is `projects/PS-MAIN/manifests/PS-MAIN-M-nnnn.md`, written in the RS-CORE-08§4 template. The runner reads these fields:
    - **`risk:`** must be `R1`.
-   - **`gate:`** must be `ORCH` or `PRINCIPAL`.
-   - **`approvals:`** must have the form `approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z` (DR-0058(c)). With gate `PRINCIPAL` it names `Principal` instead. The timestamp is UTC with `Z`; offsets and dates without a time are refused. Real runs refuse an approval with no timestamp, one older than 72 hours (L5§3.4), or one more than 10 minutes in the future.
+   - **`gate:`** must be exactly one token, `ORCH` or `PRINCIPAL`, as the rest of its line (FND-N3). The template text `ORCH | PRINCIPAL` is refused, in every mode.
+   - **`approvals:`** must match this grammar exactly (DR-0058(c), FND-N3):
+     ```
+     ^approvals:\s*APPROVED\s+(ORCH-PS-MAIN|Principal)\s+\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z\s*$
+     ```
+     For example `approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z`. The approver must match the gate: `ORCH` → `ORCH-PS-MAIN`, `PRINCIPAL` → `Principal`. Nothing may follow the timestamp. Lines such as `pending — to be APPROVED …` are refused, in every mode.
+     - Real runs and `--dry-run --strict` also refuse an approval older than 72 hours (L5§3.4), or more than 10 minutes in the future.
+     - A plain `--dry-run` previews a line that starts `approvals: APPROVED <approver>` but breaks the rest of the grammar. It prints a `WARNING … a real run will refuse` instead of a FAIL, as it does for timestamp problems.
    - **`checksum: sha256:…`** must equal `python3 tools/kit.py checksum <manifest>`. Editing any line other than `checksum:`/`approvals:` invalidates it.
    - **`actions:`** must name exactly one prompt-batch CSV whose file name carries its revision, e.g. `projects/PS-MAIN/outputs/PS-MAIN-A-0013__prompt-batch__r1.csv`.
    - **`extra stop conditions:`**, for example `cost cap USD 10; min MP 4.0; model gemini-3.1-flash-image; imageSize 4K`:
@@ -61,7 +66,7 @@ The workflow uses exactly the four secrets `GEMINI_API_KEY`, `GDRIVE_CLIENT_ID`,
    ```
    python3 tools/ps_generate.py --dry-run --strict projects/PS-MAIN/manifests/PS-MAIN-M-nnnn.md
    ```
-   - `--strict` applies every real-run check. Without it, approval-timestamp problems are only warnings.
+   - `--strict` applies every real-run check. Without it, approval-timestamp problems and a non-conforming tail after `APPROVED <approver>` are only warnings.
    - Exit code 0 means a real run would start.
 4. Start the run:
    - GitHub → Actions → **ps-generate** → *Run workflow* → branch `main` → `manifest` = the path above;
@@ -69,6 +74,7 @@ The workflow uses exactly the four secrets `GEMINI_API_KEY`, `GDRIVE_CLIENT_ID`,
 
    What the workflow does:
    - It checks out the tip of `main`, runs the strict preflight, and then generates.
+   - The Generate step has its own 150-minute timeout, inside the 180-minute job timeout (FND-N2). After a timeout the runner writes a `CANCELLED` RUNLOG, and the artifact and commit steps still run. The job then fails.
    - Only one run executes at a time. **Do not dispatch again while a run is queued**: GitHub keeps only one pending run per concurrency group, and a new dispatch cancels the queued one.
 
 The sample `tools/samples/PS-MAIN-M-0000__sample-generation-manifest__r1.md` works with `--dry-run` only. The strict preflight and real runs refuse it.
@@ -80,10 +86,21 @@ Each run writes `<manifest>__run-<n>-<ts>-runlog__r1.md` and `<manifest>__run-<n
 - **Where they go.** The workflow attaches both files to the run as an artifact. It then commits them, together with the asset counter, to `main`.
 - **When nothing is pushed.** The workflow refuses to push if `main`'s counter changed during the run, or if the rebase conflicts. In those cases it pushes nothing and fails with `NOTHING PUSHED`. File the artifact (and the counter) by hand before any new run.
 - **RUNLOG layout.** The file is framed `=== RUNLOG <manifest> run <n> === … === END RUNLOG ===` (DR-0062). It contains:
-  - the outcome and exit code, plus `planned:` and `generated:` lines;
+  - the outcome and exit code, plus `planned:`, `generated:` and `stored:` lines;
   - the Drive folder IDs;
+  - a `## Run (P-OPS§5)` section (FND-N4):
+    - `started` / `ended`;
+    - `environment`: GitHub Actions runner OS/arch and workflow URL, or `local`;
+    - `operator model`: `tools/ps_generate.py@<git sha>`;
+    - `per action`: names the provenance CSV, which is the per-action table;
+    - `canary verdict`: the first-3 min-MP check, one of `PASS`, `FAIL`, `INCOMPLETE` or `NOT REACHED`;
+    - `totals`: ok / failed / skipped over the planned slots. ok = stored; failed = safety-blocked + generated-but-not-stored; skipped = not reached or interrupted;
+    - `deviations`;
+    - `halted`: `no`, or `yes — <outcome>: <reason> · state left in: Drive run folder ID …, last asset ID …`;
+    - `rollback performed`: always `no`, because rollback is manual per the manifest;
   - a counts table and a token summary;
-  - per-row planned / generated / blocked, the failures, and any images below the minimum MP.
+  - per-row planned / generated / blocked / stored, the failures (including upload failures), and any images below the minimum MP.
+- **generated vs stored (FND-N5).** `generated` counts images Gemini returned, which are paid for. `stored` counts images uploaded to Drive. `unfilled` = planned − stored. The per-row table and the totals use the same definitions. The one-run-per-manifest check reads `generated:`.
 - **Outcomes**:
   - `COMPLETE`;
   - `COMPLETE-WITH-GAPS`: some slots were safety-blocked and left empty;
@@ -120,7 +137,7 @@ Exit codes: 0 complete · 1 gaps · 2 refused · 3 guard stop · 4 halted or can
 |---|---|
 | `tools/ps_generate.py` | runner (needs `requests`, `Pillow`; `--dry-run` needs neither) |
 | `tools/config/ps-generate.json` | endpoint, models, ratios, prices (F-0044), guards, Drive scope and folder, paths. Edit this, not the code. |
-| `tools/state/ps-main-asset-counter.txt` | last allocated `PS-MAIN-A-nnnn`. Images start at A-1001 (DR-0058(b)). The runner never reuses a number. |
+| `tools/state/ps-main-asset-counter.txt` | last allocated `PS-MAIN-A-nnnn`. Images start at A-1001 (DR-0058(b)). The runner never reuses a number. The next number is above the counter and above every `PS-MAIN-A-nnnn` in the files matched by `paths.id_scan_globs`. Those are `projects/PS-MAIN/runs/*provenance*.csv` and `tools/state/*` only, so example IDs in documents no longer create gaps (FND-N1). |
 | `tools/gdrive_oauth_setup.py` | alternative OAuth route (Desktop client) and app-owned folder setup |
 | `tools/samples/` | sample manifest (`PS-MAIN-M-0000`) and 3-row prompt batch for dry runs |
 | `tools/tests/` | `pytest tools/tests`. All HTTP is mocked and sockets are blocked. Install with `pip install -r tools/requirements-generate-dev.txt`. |

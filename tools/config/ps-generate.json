@@ -1,7 +1,7 @@
 {
-  "_comment": "Config table for tools/ps_generate.py (PS-MAIN-T-0012 r2). Every API value is kept here so it can change without code edits. Sources: brief PS-MAIN-T-0012 INPUTS; F-0043 (models/ratios), F-0044 (prices), F-0009 (Adobe 4-100 MP); DR-0058, DR-0060, DR-0062.",
+  "_comment": "Config table for tools/ps_generate.py (PS-MAIN-T-0012 r2, PS-MAIN-T-0015 r3). Every API value is kept here so it can change without code edits. Sources: brief PS-MAIN-T-0012 INPUTS; F-0043 (models/ratios), F-0044 (prices), F-0009 (Adobe 4-100 MP); DR-0058, DR-0060, DR-0062, DR-0075.",
   "project": "PS-MAIN",
-  "stamp": "K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L5@1.0.0 L6@1.0.0 DL-PS-1@1.0.0 RS-PS-04@1.0.0 RS-CORE-08@1.0.0",
+  "stamp": "K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L5@1.0.0 L6@1.1.0 DL-PS-1@1.1.0 P-OPS@1.0.0 RS-PS-04@1.1.0 RS-CORE-08@1.0.0",
   "gemini": {
     "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
     "api_key_env": "GEMINI_API_KEY",
@@ -38,9 +38,9 @@
     "max_approval_future_min": 10
   },
   "drive": {
-    "_comment": "DR-0060: scope drive.file - the app sees only folders/files it created. generated_folder_id empty = find the single app-created folder named generated_subfolder, or create it in My Drive root.",
+    "_comment": "DR-0060: scope drive.file - the app sees only folders/files it created. DR-0075: generated_folder_id pinned to the app-created 01-generated folder (moved under media; the app keeps access). Empty = find the single app-created folder named generated_subfolder, or create it in My Drive root.",
     "scope": "https://www.googleapis.com/auth/drive.file",
-    "generated_folder_id": "",
+    "generated_folder_id": "1mC0Tjx51eo4Y8y9fJQ29E9CYiaP1CbDW",
     "generated_subfolder": "01-generated",
     "token_url": "https://oauth2.googleapis.com/token",
     "api_base": "https://www.googleapis.com/drive/v3",
@@ -57,6 +57,7 @@
     "runs_dir": "projects/PS-MAIN/runs",
     "manifests_dir": "projects/PS-MAIN/manifests",
     "batch_root": "projects/PS-MAIN",
-    "id_scan_dirs": ["registers", "projects/PS-MAIN"]
+    "_id_scan_comment": "FND-N1: asset-number scan limited to provenance CSVs and tools/state/ (documents no longer create gaps)",
+    "id_scan_globs": ["projects/PS-MAIN/runs/*provenance*.csv", "tools/state/*"]
   }
 }

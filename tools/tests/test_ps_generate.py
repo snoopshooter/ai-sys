@@ -195,7 +195,16 @@ ROWS_2x2 = [
 ONE = [["S01", "a", "p", "", "", "1:1", "1", "no"]]
 
 
+def fixture_config(generated_folder_id=""):
+    """DR-0075: tests never depend on the shipped `generated_folder_id`; they set it explicitly.
+    Default "" exercises the r2 lookup path (single app-created folder / create in root)."""
+    cfg = pg.load_config()
+    cfg["drive"]["generated_folder_id"] = generated_folder_id
+    return cfg
+
+
 def run(repo, manifest, session, capsys=None, extra_args=(), env=None, **kw):
+    kw.setdefault("config", fixture_config())
     code = pg.main([*extra_args, manifest], session=session, env=dict(env or SECRETS), repo_root=repo,
                    sleep=lambda s: None, **kw)
     out = capsys.readouterr().out if capsys else ""
@@ -665,8 +674,7 @@ def test_two_generated_folders_halt_before_spending(repo, capsys):
 def test_configured_generated_folder_id_is_checked(repo, capsys):
     write_batch(repo, ONE)
     m = write_manifest(repo)
-    cfg = pg.load_config()
-    cfg["drive"]["generated_folder_id"] = "cfg-folder"
+    cfg = fixture_config("cfg-folder")
 
     def get(url, kw):
         assert url.endswith("/files/cfg-folder")
@@ -911,3 +919,310 @@ def test_sockets_are_blocked():
     import socket
     with pytest.raises(RuntimeError):
         socket.create_connection(("example.com", 443))
+
+
+# ================================================================ PS-MAIN-T-0015 r3
+# ---------------------------------------------------------------- FND-N3: approvals grammar, single-token gate
+@pytest.mark.parametrize("line,ok", [
+    ("approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z", True),
+    ("approvals: APPROVED Principal 2026-11-15T21:00:30Z", True),
+    ("approvals:APPROVED  ORCH-PS-MAIN   2026-11-15T21:00Z  ", True),
+    ("approvals: pending — to be APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z", False),
+    ("approvals: pending — to be APPROVED by ORCH-PS-MAIN after A1", False),
+    ("approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z (see chat)", False),
+    ("approvals: APPROVED by ORCH-PS-MAIN 2026-11-15T21:00Z", False),
+    ("approvals: APPROVED ORCH-PS-MAIN, 2026-11-15T21:00Z", False),
+    ("approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z Principal 2026-11-15T21:00Z", False),
+    ("approvals: approved ORCH-PS-MAIN 2026-11-15T21:00Z", False),
+    ("approvals: APPROVED principal 2026-11-15T21:00Z", False),
+    ("approvals: APPROVED ORCH-WP-ALPHA 2026-11-15T21:00Z", False),
+    ("approvals: APPROVED ORCH-PS-MAIN 2026-11-15T21:00", False),
+    ("approvals: APPROVED ORCH-PS-MAIN 2026-11-15 21:00Z", False),
+    ("approvals: NOT APPROVED ORCH-PS-MAIN 2026-11-15T21:00Z", False),
+])
+def test_approvals_grammar_exact(line, ok):
+    full, _ = pg.approvals_grammar("PS-MAIN")
+    # literally the brief's FND-N3 pattern
+    assert full.pattern == r"^approvals:\s*APPROVED\s+(ORCH-PS-MAIN|Principal)\s+\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z\s*$"
+    assert bool(full.match(line.strip())) is ok
+
+
+@pytest.mark.parametrize("approvals", [f"pending — to be APPROVED ORCH-PS-MAIN {stamp()}",
+                                       "pending — to be APPROVED by ORCH-PS-MAIN after A1"])
+def test_refuses_pending_to_be_approved_in_every_mode(repo, capsys, approvals):
+    write_batch(repo, ROWS_2x2)
+    m = write_manifest(repo, approvals=approvals)
+    for args in ((), ("--dry-run", "--strict"), ("--dry-run",)):
+        s = FakeSession()
+        code, out = run(repo, m, s, capsys, extra_args=args)
+        assert code == pg.EXIT_REFUSED and "[FAIL] approvals: APPROVED" in out and "not in the exact form" in out
+        assert s.calls == [] and counter(repo) == 1000
+
+
+def test_trailing_text_refused_for_real_but_only_warned_in_plain_dry_run(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    m = write_manifest(repo, approvals=f"APPROVED ORCH-PS-MAIN {stamp()} (relayed in chat)")
+    s = FakeSession()
+    code, out = run(repo, m, s, capsys)
+    assert code == pg.EXIT_REFUSED and "[FAIL] approvals: APPROVED" in out and s.calls == []
+    code, out = run(repo, m, FakeSession(), capsys, extra_args=("--dry-run", "--strict"))
+    assert code == pg.EXIT_REFUSED
+    code, out = run(repo, m, FakeSession(), capsys, extra_args=("--dry-run",))
+    assert code == pg.EXIT_OK and "approvals line is not in the exact form" in out and "a real run will refuse" in out
+
+
+@pytest.mark.parametrize("gate,needle", [("ORCH | PRINCIPAL", "exactly one token"),
+                                         ("ORCH PRINCIPAL", "exactly one token"),
+                                         ("ORCH|PRINCIPAL", "R1 needs ORCH or PRINCIPAL"),
+                                         ("orch", "R1 needs ORCH or PRINCIPAL"),
+                                         ("", "gate missing")])
+def test_gate_must_be_a_single_token_in_every_mode(repo, capsys, gate, needle):
+    write_batch(repo, ROWS_2x2)
+    m = write_manifest(repo, gate=gate)
+    for args in ((), ("--dry-run", "--strict"), ("--dry-run",)):
+        s = FakeSession()
+        code, out = run(repo, m, s, capsys, extra_args=args)
+        assert code == pg.EXIT_REFUSED and "[FAIL] gate and approver match" in out and needle in out
+        assert s.calls == []
+
+
+def test_conflicting_gates_refused(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    m = write_manifest(repo)
+    p = repo / m
+    p.write_text(p.read_text().replace("objective: test run", "objective: test run   gate: PRINCIPAL"))
+    p.write_text(p.read_text().replace(pg.parse_manifest(p).checksum_declared, pg.manifest_checksum(p.read_text())))
+    code, out = run(repo, m, FakeSession(), capsys)
+    assert code == pg.EXIT_REFUSED and "gate: conflicting values" in out
+
+
+def test_principal_gate_with_seconds_runs(repo, capsys):
+    write_batch(repo, ONE)
+    t = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    m = write_manifest(repo, gate="PRINCIPAL", approvals=f"APPROVED Principal {t}")
+    code, out = run(repo, m, FakeSession(), capsys)
+    assert code == pg.EXIT_OK and "[PASS] gate and approver match (L5§3.1) — gate PRINCIPAL → approver 'Principal' named" in out
+
+
+# ---------------------------------------------------------------- FND-N4: P-OPS§5 RUNLOG fields
+def _field(rl, name):
+    mm = re.search(rf"^- {re.escape(name)}: (.*)$", rl, re.M)
+    assert mm, f"RUNLOG lacks '- {name}:'"
+    return mm.group(1)
+
+
+def test_runlog_has_pops_fields_on_complete_run(repo, capsys, monkeypatch):
+    monkeypatch.setattr(pg, "code_version", lambda root: "abc123def456")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("RUNNER_OS", "Linux")
+    monkeypatch.setenv("RUNNER_ARCH", "X64")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setenv("GITHUB_RUN_ID", "99")
+    write_batch(repo, ROWS_2x2)
+    assert run(repo, write_manifest(repo), FakeSession(), capsys)[0] == pg.EXIT_OK
+    rl = runlog(repo)
+    _, prov = prov_rows(repo)
+    assert "## Run (P-OPS§5)" in rl
+    assert re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z · ended: \d{4}-", _field(rl, "started"))
+    assert _field(rl, "environment").startswith("GitHub Actions runner Linux/X64 · workflow https://github.com/o/r/actions/runs/99")
+    assert _field(rl, "operator model").startswith("tools/ps_generate.py@abc123def456")
+    assert f"provenance CSV {prov.name} is the per-action table" in _field(rl, "per action")
+    assert _field(rl, "canary verdict").startswith(
+        "PASS — first 3 images ≥ min MP 0.001 (PS-MAIN-A-1001 0.002 MP, PS-MAIN-A-1002 0.002 MP, PS-MAIN-A-1003")
+    assert _field(rl, "totals").startswith("ok 4 / failed 0 / skipped 0 (of 4 planned slots")
+    assert _field(rl, "deviations") == "none"
+    assert _field(rl, "halted") == "no"
+    assert _field(rl, "rollback performed").startswith("no (")
+
+
+def test_runlog_pops_fields_when_halted_name_state_left_in(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    assert run(repo, write_manifest(repo), FakeSession(upload_fail=True), capsys)[0] == pg.EXIT_UNEXPECTED
+    rl = runlog(repo)
+    run_id = prov_rows(repo)[0][0]["run_id"]
+    halted = _field(rl, "halted")
+    assert halted.startswith("yes — HALTED: Drive upload failed")
+    assert f"state left in: Drive run folder ID folder-{run_id} · last asset ID PS-MAIN-A-1001" in halted
+    assert _field(rl, "totals").startswith("ok 0 / failed 1 / skipped 3 (of 4")
+    dev = _field(rl, "deviations")
+    assert "4 of 4 planned slots without a stored image" in dev and "1 image(s) generated but not confirmed stored" in dev
+    assert "run ended HALTED" in dev
+    assert _field(rl, "environment").startswith("local (")
+    assert "| S01 | a | 1 | 1 | upload-failed | PS-MAIN-A-1001 generated but not confirmed stored (UPLOAD-FAILED) |" in rl
+
+
+def test_runlog_halted_before_any_allocation(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    s = FakeSession(gemini=[Resp(500), Resp(500), Resp(500)])
+    assert run(repo, write_manifest(repo), s, capsys)[0] == pg.EXIT_STOPPED
+    rl = runlog(repo)
+    assert _field(rl, "halted").startswith("yes — STOPPED: 3 consecutive API errors")
+    assert "last asset ID none allocated" in _field(rl, "halted")
+    assert _field(rl, "canary verdict").startswith("NOT REACHED")
+    assert _field(rl, "totals").startswith("ok 0 / failed 0 / skipped 4")
+
+
+def test_canary_verdict_fail_and_incomplete(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    run(repo, write_manifest(repo, extra="cost cap USD 5; imageSize 4K"), FakeSession(gemini=[image_resp(1024, 576)]), capsys)
+    assert _field(runlog(repo), "canary verdict").startswith("FAIL — below min MP 4.0: PS-MAIN-A-1001")
+    assert "1 image(s) below min MP 4.0" in _field(runlog(repo), "deviations")
+    m2 = write_manifest(repo, mid="PS-MAIN-M-0002")
+    run(repo, m2, FakeSession(gemini=[image_resp(), Resp(500), Resp(500), Resp(500)]), capsys)
+    rl = runlog(repo, "PS-MAIN-M-0002")
+    assert _field(rl, "canary verdict").startswith("INCOMPLETE — 1 of first 3 images checked")
+    assert _field(rl, "totals").startswith("ok 1 / failed 0 / skipped 3")
+
+
+def test_canary_verdict_pass_for_batch_smaller_than_three(repo, capsys):
+    write_batch(repo, ONE)
+    run(repo, write_manifest(repo), FakeSession(), capsys)
+    assert _field(runlog(repo), "canary verdict").startswith("PASS — first 1 images")
+
+
+def test_code_version_reads_git_or_unknown(tmp_path):
+    assert pg.code_version(tmp_path / "not-a-repo") == "unknown"
+    v = pg.code_version(REPO)
+    assert v == "unknown" or re.fullmatch(r"[0-9a-f]{12}", v)
+
+
+# ---------------------------------------------------------------- FND-N5: generated vs stored
+def _table_rows(rl, header_start):
+    lines = rl.splitlines()
+    i = next(k for k, l in enumerate(lines) if l.startswith(header_start))
+    out = []
+    for l in lines[i + 2:]:
+        if not l.startswith("|"):
+            break
+        out.append([c.strip() for c in l.strip("|").split("|")])
+    return out
+
+
+def test_generated_and_stored_counted_separately_on_upload_failure(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    m = write_manifest(repo)
+    assert run(repo, m, FakeSession(upload_fail=True), capsys)[0] == pg.EXIT_UNEXPECTED
+    rl = runlog(repo)
+    assert "\ngenerated: 1\nstored: 0\n" in rl
+    assert "| 4 | 1 | 4 | 1 | 0 | 0 | 0 | 0.151 | 5.00 | 0 |" in rl  # unfilled = planned − stored
+    per_row = _table_rows(rl, "| shot ID | variant | planned | generated | blocked | stored |")
+    assert per_row[0] == ["S01", "a", "2", "1", "0", "0"]
+    assert sum(int(r[3]) for r in per_row) == 1 and sum(int(r[5]) for r in per_row) == 0
+    # prior-run check keeps using `generated` (a paid image exists): a second run is refused
+    s = FakeSession()
+    code, out = run(repo, m, s, capsys)
+    assert code == pg.EXIT_REFUSED and "needs a re-approved manifest with 'continuation of run 1'" in out
+    assert s.calls == []
+
+
+@pytest.mark.parametrize("session_kw,code", [({}, pg.EXIT_OK),
+                                             ({"gemini": [blocked_resp()] + [image_resp()] * 3}, pg.EXIT_GAPS),
+                                             ({"put_script": [Resp(200, None, text="<html>")]}, pg.EXIT_UNEXPECTED)])
+def test_per_row_table_and_totals_agree(repo, capsys, session_kw, code):
+    write_batch(repo, ROWS_2x2)
+    assert run(repo, write_manifest(repo), FakeSession(**session_kw), capsys)[0] == code
+    rl = runlog(repo)
+    counts = _table_rows(rl, "| planned | generated | unfilled |")[0]
+    per_row = _table_rows(rl, "| shot ID | variant | planned |")
+    planned, generated, unfilled, blocked, stored = (int(counts[i]) for i in (0, 1, 2, 4, 9))
+    assert planned == sum(int(r[2]) for r in per_row)
+    assert generated == sum(int(r[3]) for r in per_row) == int(re.search(r"^generated: (\d+)$", rl, re.M).group(1))
+    assert blocked == sum(int(r[4]) for r in per_row)
+    assert stored == sum(int(r[5]) for r in per_row) == int(re.search(r"^stored: (\d+)$", rl, re.M).group(1))
+    assert unfilled == planned - stored
+    rows = prov_rows(repo)[0]
+    assert len(rows) == generated  # one provenance row per generated (paid) image
+    assert stored == sum(1 for r in rows if r["drive_file_id"] not in ("UPLOAD-FAILED", "UNKNOWN"))
+
+
+# ---------------------------------------------------------------- FND-N1: counter scan scope
+def test_counter_scan_ignores_documents(repo, capsys):
+    (repo / "registers/REGISTRY.md").write_text("| PS-MAIN-A-5000 | example |\n")
+    docs = repo / "projects/PS-MAIN/outputs"
+    docs.mkdir(parents=True)
+    (docs / "PS-MAIN-T-0099__output-report__r1.md").write_text("e.g. PS-MAIN-A-4000 and PS-MAIN-A-1500\n")
+    (repo / "projects/PS-MAIN/runs/PS-MAIN-T-0005__notes__2026-11-14.md").write_text("PS-MAIN-A-3000\n")
+    write_batch(repo, ONE)
+    assert run(repo, write_manifest(repo), FakeSession(), capsys)[0] == pg.EXIT_OK
+    assert prov_rows(repo)[0][0]["asset_id"] == "PS-MAIN-A-1001"
+
+
+def test_counter_scan_sees_provenance_and_state(repo, capsys):
+    cfg = fixture_config()
+    runs = repo / "projects/PS-MAIN/runs"
+    (runs / "PS-MAIN-M-0007__run-1-20261101T000000Z-provenance__r1.csv").write_text("asset_id\nPS-MAIN-A-1500\n")
+    c = pg.AssetCounter(repo / "tools/state/ps-main-asset-counter.txt", "PS-MAIN",
+                        scan_globs=cfg["paths"]["id_scan_globs"], root=repo)
+    assert c.peek(1) == ["PS-MAIN-A-1501"]
+    (repo / "tools/state/handover.txt").write_text("last used PS-MAIN-A-1600\n")
+    c = pg.AssetCounter(repo / "tools/state/ps-main-asset-counter.txt", "PS-MAIN",
+                        scan_globs=cfg["paths"]["id_scan_globs"], root=repo)
+    assert c.peek(1) == ["PS-MAIN-A-1601"]
+    assert [p.relative_to(repo).as_posix() for p in c.scanned_files()] == [
+        "projects/PS-MAIN/runs/PS-MAIN-M-0007__run-1-20261101T000000Z-provenance__r1.csv",
+        "tools/state/handover.txt", "tools/state/ps-main-asset-counter.txt"]
+
+
+def test_shipped_scan_globs_are_limited_to_provenance_and_state():
+    assert pg.load_config()["paths"]["id_scan_globs"] == ["projects/PS-MAIN/runs/*provenance*.csv", "tools/state/*"]
+    assert "id_scan_dirs" not in pg.load_config()["paths"]
+
+
+@pytest.mark.parametrize("pat", ["/etc/*", "../x/*.csv"])
+def test_counter_scan_globs_must_be_repo_relative(repo, pat):
+    c = pg.AssetCounter(repo / "tools/state/ps-main-asset-counter.txt", "PS-MAIN", scan_globs=[pat], root=repo)
+    with pytest.raises(pg.Refusal):
+        c.peek(1)
+
+
+# ---------------------------------------------------------------- DR-0075: pinned 01-generated folder
+PINNED = "1mC0Tjx51eo4Y8y9fJQ29E9CYiaP1CbDW"
+
+
+def test_shipped_config_pins_generated_folder():
+    assert pg.load_config()["drive"]["generated_folder_id"] == PINNED  # DR-0075
+
+
+def test_pinned_folder_used_without_lookup_or_root_create(repo, capsys):
+    write_batch(repo, ONE)
+    gets = []
+
+    def get(url, kw):
+        gets.append(url)
+        assert url.endswith(f"/files/{PINNED}"), url  # no name lookup query
+        return Resp(200, {"id": PINNED, "mimeType": "application/vnd.google-apps.folder", "trashed": False})
+
+    s = FakeSession(drive_get=get)
+    assert run(repo, write_manifest(repo), s, capsys, config=fixture_config(PINNED))[0] == pg.EXIT_OK
+    assert len(gets) == 1
+    assert [c["name"] for c in s.created] == [prov_rows(repo)[0][0]["run_id"]]  # only the run folder is created
+    assert s.created[0]["parents"] == [PINNED]
+    assert f"folder ID: {PINNED} (configured)" in runlog(repo)
+
+
+def test_pinned_folder_missing_halts_before_spending(repo, capsys):
+    write_batch(repo, ROWS_2x2)
+    s = FakeSession(drive_get=lambda url, kw: Resp(404, text="File not found"))
+    code, out = run(repo, write_manifest(repo), s, capsys, config=fixture_config(PINNED))
+    assert code == pg.EXIT_UNEXPECTED and "folder check failed" in out
+    assert s.n_gemini() == 0 and s.created == [] and counter(repo) == 1000
+
+
+def test_dry_run_shows_pinned_folder(repo, capsys):
+    write_batch(repo, ONE)
+    code, out = run(repo, write_manifest(repo), FakeSession(), capsys, extra_args=("--dry-run",),
+                    config=fixture_config(PINNED))
+    assert code == pg.EXIT_OK and f"drive path: 01-generated = {PINNED} / PS-MAIN-M-0001-run1-" in out
+
+
+# ---------------------------------------------------------------- FND-N2: Generate step timeout
+def test_generate_step_timeout_leaves_time_for_commit():
+    wf = yaml.safe_load((REPO / ".github/workflows/ps-generate.yml").read_text())
+    job = wf["jobs"]["generate"]
+    steps = job["steps"]
+    gen = next(st for st in steps if st.get("id") == "gen")
+    assert gen["timeout-minutes"] == 150 and job["timeout-minutes"] == 180
+    after = steps[steps.index(gen) + 1:]
+    assert [st["name"] for st in after if st.get("name", "").startswith("Commit")]
+    for st in after:
+        assert st["if"] == "always() && steps.gen.outcome != 'skipped'"

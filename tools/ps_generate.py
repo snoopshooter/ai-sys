@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ps_generate.py — Gemini generation runner for PS-MAIN (RS-PS-04, PS-MAIN-T-0012 r2).
+"""ps_generate.py — Gemini generation runner for PS-MAIN (RS-PS-04, PS-MAIN-T-0012 r2, PS-MAIN-T-0015 r3).
 
 Turns an APPROVED R1 Action Manifest (RS-CORE-08§4) plus an RS-PS-03 prompt-batch CSV
 into Gemini images uploaded to Google Drive `01-generated/<run-id>/` (app-owned folder,
@@ -32,6 +32,7 @@ import json
 import os
 import re
 import signal
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -155,6 +156,17 @@ def is_within(path: Path, folder: Path) -> bool:
     return folder.resolve() in path.resolve().parents
 
 
+def code_version(repo_root: Path) -> str:
+    """Git commit of the checked-out runner code (FND-N4 'operator model'); 'unknown' if not a Git checkout."""
+    try:
+        out = subprocess.run(["git", "-C", str(repo_root), "rev-parse", "HEAD"], capture_output=True, text=True,
+                             timeout=10)
+    except Exception:
+        return "unknown"
+    sha = out.stdout.strip()
+    return sha[:12] if out.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else "unknown"
+
+
 def _is_timeout(exc: BaseException) -> bool:
     return any("Timeout" in c.__name__ for c in type(exc).__mro__)
 
@@ -167,8 +179,11 @@ class Manifest:
     id: str = ""
     risk: str = ""
     gate: str = ""
+    gate_problem: str = ""
     approvals_line: str = ""
-    approved: bool = False
+    approved: bool = False          # exact DR-0058(c) grammar (FND-N3)
+    approved_prefix: bool = False   # `approvals: APPROVED <approver>` only (plain dry run preview)
+    approver: str = ""
     checksum_declared: str = ""
     checksum_computed: str = ""
     batch_rel: str = ""
@@ -208,7 +223,40 @@ def _single(rx: str, text: str, what: str, problems: list[str], flags=re.I) -> s
     return vals.pop() if vals else None
 
 
-def parse_manifest(path: Path) -> Manifest:
+GATES = ("ORCH", "PRINCIPAL")
+
+
+def approvals_grammar(project: str) -> tuple[re.Pattern, re.Pattern]:
+    """FND-N3 / DR-0058(c). Full grammar (for PS-MAIN exactly the brief's pattern):
+    ^approvals:\\s*APPROVED\\s+(ORCH-PS-MAIN|Principal)\\s+\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?Z\\s*$
+    and the status/approver prefix alone, used only by the plain dry-run preview."""
+    if not re.fullmatch(r"[A-Z0-9]+(?:-[A-Z0-9]+)*", project):
+        raise Refusal(f"project code '{project}' is not of the form PRJ or PRJ-NAME")
+    who = rf"(ORCH-{project}|Principal)"  # project code has no regex metacharacters (checked above)
+    full = re.compile(rf"^approvals:\s*APPROVED\s+{who}\s+\d{{4}}-\d{{2}}-\d{{2}}T\d{{2}}:\d{{2}}(:\d{{2}})?Z\s*$")
+    prefix = re.compile(rf"^approvals:\s*APPROVED\s+{who}(?=\s|$)")
+    return full, prefix
+
+
+def _parse_gate(text: str) -> tuple[str, str, list[str]]:
+    """`gate:` must be exactly one token, ORCH or PRINCIPAL (FND-N3). The value is the rest of the line.
+    Returns (gate or '', problem or '', well-formedness problems)."""
+    vals = {mm.group(1).strip() for mm in re.finditer(r"\bgate:(.*)$", text, re.M)}
+    if not vals:
+        return "", "gate missing", []
+    if len(vals) > 1:
+        return "", "gate: conflicting values", [f"gate: conflicting values {sorted(vals)}"]
+    raw = vals.pop()
+    if not raw:
+        return "", "gate missing", []
+    if raw in GATES:
+        return raw, "", []
+    if len(raw.split()) != 1:
+        return "", f"gate '{raw}' must be exactly one token, ORCH or PRINCIPAL", []
+    return "", f"gate '{raw}' — R1 needs ORCH or PRINCIPAL", []
+
+
+def parse_manifest(path: Path, project: str = "PS-MAIN") -> Manifest:
     text = path.read_text(encoding="utf-8")
     m = Manifest(path=path, text=text)
     lines = text.splitlines()
@@ -221,14 +269,17 @@ def parse_manifest(path: Path) -> Manifest:
         m.problems.append("no '=== END MANIFEST ===' footer")
     body_wo_approvals = "\n".join(l for l in lines if not l.strip().lower().startswith(("approvals:", "checksum:")))
     m.risk = _single(r"\brisk:\s*(R[0-3])\b", body_wo_approvals, "risk", m.problems) or ""
-    m.gate = _single(r"\bgate:\s*([A-Z]+)", body_wo_approvals, "gate", m.problems, 0) or ""
+    m.gate, m.gate_problem, gate_wf = _parse_gate(body_wo_approvals)
+    m.problems += gate_wf
     appr = [l for l in lines if l.strip().lower().startswith("approvals:")]
     if len(appr) != 1:
         m.problems.append(f"expected exactly one 'approvals:' line, found {len(appr)}")
     else:
         m.approvals_line = appr[0].strip()
-        val = m.approvals_line.split(":", 1)[1]
-        m.approved = bool(re.search(r"\bAPPROVED\b", val)) and not re.search(r"\bNOT\s+APPROVED\b", val, re.I)
+        full, prefix = approvals_grammar(project)
+        fm, pm = full.match(m.approvals_line), prefix.match(m.approvals_line)
+        m.approved, m.approved_prefix = bool(fm), bool(pm)
+        m.approver = (fm or pm).group(1) if (fm or pm) else ""
     cks = [l for l in lines if l.strip().lower().startswith("checksum:")]
     if len(cks) != 1:
         m.problems.append(f"expected exactly one 'checksum:' line, found {len(cks)}")
@@ -289,17 +340,13 @@ def approval_time(line: str) -> tuple[dt.datetime | None, str]:
 
 
 def approver_ok(m: Manifest, project: str) -> tuple[bool, str]:
-    """L5§3.1/§3.3: R1 gate ORCH or PRINCIPAL, and the approvals line names the matching approver."""
-    if m.gate not in ("ORCH", "PRINCIPAL"):
-        return False, f"gate '{m.gate or 'missing'}' — R1 needs ORCH or PRINCIPAL"
-    val = m.approvals_line.split(":", 1)[1] if ":" in m.approvals_line else ""
-    if m.gate == "ORCH":
-        who = f"ORCH-{project}"
-        ok = bool(re.search(rf"(?<![\w-]){re.escape(who)}(?![\w-])", val))
-    else:
-        who = "Principal"
-        ok = bool(re.search(r"\bPrincipal\b", val))
-    return ok, f"gate {m.gate} → approver '{who}' " + ("named" if ok else "NOT named on the approvals line")
+    """L5§3.1/§3.3: gate is one token, ORCH or PRINCIPAL, and the approver token of the approvals line
+    (DR-0058(c) grammar) is the matching one: ORCH → ORCH-<PRJ>, PRINCIPAL → Principal."""
+    if m.gate not in GATES:
+        return False, m.gate_problem or f"gate '{m.gate or 'missing'}' — R1 needs ORCH or PRINCIPAL"
+    who = f"ORCH-{project}" if m.gate == "ORCH" else "Principal"
+    ok = m.approver == who
+    return ok, f"gate {m.gate} → approver '{who}' " + ("named" if ok else "NOT named in the approvals grammar")
 
 
 # ---------------------------------------------------------------- prompt batch
@@ -436,13 +483,20 @@ ASSET_RX_TMPL = r"{prj}-A-(\d{{4}})"
 class AssetCounter:
     """Allocates <PRJ>-A-<nnnn> numbers. The counter file holds the last number allocated.
     The next number is above both the counter and every <PRJ>-A-nnnn already mentioned in the
-    scanned folders, so a number is never reused (DL-PS-1§6.3). Each allocation is persisted
-    before the number is used."""
+    scanned files, so a number is never reused (DL-PS-1§6.3). Each allocation is persisted
+    before the number is used.
 
-    def __init__(self, path: Path, project: str, scan_dirs: list[Path]) -> None:
+    FND-N1: the runner scans only the files matched by config `paths.id_scan_globs`
+    (provenance CSVs in the runs folder and tools/state/), so example IDs in documents no longer
+    create gaps. `scan_dirs` (whole folders, recursive) is kept for direct callers."""
+
+    def __init__(self, path: Path, project: str, scan_dirs: list[Path] | None = None,
+                 scan_globs: list[str] | None = None, root: Path | None = None) -> None:
         self.path = path
         self.project = project
-        self.scan_dirs = scan_dirs
+        self.scan_dirs = list(scan_dirs or [])
+        self.scan_globs = list(scan_globs or [])
+        self.root = root
         self.rx = re.compile(ASSET_RX_TMPL.format(prj=re.escape(project)))
         self._repo_max: int | None = None  # scanned once per process; later numbers are in the counter file
 
@@ -458,16 +512,26 @@ class AssetCounter:
         if self._repo_max is not None:
             return self._repo_max
         best = 0
-        for d in self.scan_dirs:
-            if not d.exists():
-                continue
-            for p in d.rglob("*"):
-                if not p.is_file() or p.suffix.lower() not in (".md", ".csv", ".txt", ".json", ".yml", ".yaml"):
-                    continue
-                for mm in self.rx.finditer(p.name + "\n" + p.read_text(encoding="utf-8", errors="ignore")):
-                    best = max(best, int(mm.group(1)))
+        for p in self.scanned_files():
+            for mm in self.rx.finditer(p.name + "\n" + p.read_text(encoding="utf-8", errors="ignore")):
+                best = max(best, int(mm.group(1)))
         self._repo_max = best
         return best
+
+    def scanned_files(self) -> list[Path]:
+        files: set[Path] = set()
+        for d in self.scan_dirs:
+            if d.exists():
+                files.update(p for p in d.rglob("*") if p.is_file()
+                             and p.suffix.lower() in (".md", ".csv", ".txt", ".json", ".yml", ".yaml"))
+        if self.scan_globs:
+            if self.root is None:
+                raise Refusal("asset counter: scan_globs need a repository root")
+            for pat in self.scan_globs:
+                if Path(pat).is_absolute() or ".." in Path(pat).parts:
+                    raise Refusal(f"id_scan_globs entry must be repository-relative: {pat}")
+                files.update(p for p in self.root.glob(pat) if p.is_file() and p.suffix != ".tmp")
+        return sorted(files)
 
     def peek(self, n: int) -> list[str]:
         start = max(self._file_value(), self._max_in_repo()) + 1
@@ -512,16 +576,23 @@ def build_plan(manifest_path: Path, cfg: dict, repo_root: Path, strict: bool, no
     checks: list[tuple[str, bool, str]] = []
     warnings: list[str] = []
     g = cfg["guards"]
-    m = parse_manifest(manifest_path)
-    checks.append(("manifest well-formed", not m.problems, "; ".join(m.problems) or "ok"))
     prj = cfg["project"]
+    m = parse_manifest(manifest_path, prj)
+    checks.append(("manifest well-formed", not m.problems, "; ".join(m.problems) or "ok"))
     checks.append(("manifest project", m.id.startswith(prj + "-M-"), m.id or "no id"))
     if strict:
         mdir = resolve_in_repo(repo_root, cfg["paths"]["manifests_dir"])
         inside = is_within(manifest_path, mdir) and manifest_path.name.startswith(m.id or "\0")
         checks.append(("manifest filed in " + cfg["paths"]["manifests_dir"], inside and not m.id.endswith("-M-0000"),
                        str(manifest_path)))
-    checks.append(("approvals: APPROVED (L5§3)", m.approved, m.approvals_line or "missing"))
+    grammar = f"`approvals: APPROVED ORCH-{prj}|Principal YYYY-MM-DDTHH:MM[:SS]Z`"
+    if strict or not m.approved_prefix:
+        checks.append(("approvals: APPROVED (L5§3, DR-0058(c) grammar)", m.approved,
+                       (m.approvals_line or "missing") + ("" if m.approved else f" — not in the exact form {grammar}")))
+    else:  # plain dry run: preview tolerates a non-conforming tail, like the timestamp (FND-N3)
+        checks.append(("approvals: APPROVED (L5§3, DR-0058(c) grammar)", True, m.approvals_line))
+        if not m.approved:
+            warnings.append(f"approvals line is not in the exact form {grammar} — a real run will refuse")
     ok_who, why_who = approver_ok(m, prj)
     checks.append(("gate and approver match (L5§3.1)", ok_who, why_who))
     when, problem = approval_time(m.approvals_line)
@@ -871,8 +942,14 @@ EXT = {"png": "png", "jpeg": "jpg", "jpg": "jpg", "webp": "webp"}
 
 @dataclass
 class Stats:
+    """FND-N5: `generated` = images returned by Gemini (paid); `stored` = images uploaded to Drive.
+    per_row[(shot, variant)] = [planned, generated, blocked, stored]."""
     attempts: int = 0
     generated: int = 0
+    stored: int = 0
+    upload_failed: int = 0
+    last_asset: str = ""
+    canary: list = field(default_factory=list)  # (asset_id, mp) of the first min_mp_check_first_n images
     blocked: int = 0
     errors: int = 0
     noimage: int = 0
@@ -896,6 +973,7 @@ class Runner:
         self.prov_path = runs / f"{stem}-provenance__r1.csv"
         self.runlog_path = runs / f"{stem}-runlog__r1.md"
         self.gen_folder_id, self.gen_folder_how, self.folder_id = "", "", ""
+        self.code_version = code_version(repo_root)  # FND-N4: operator model = script@git sha
         self.started = utcnow()
 
     def _write_row(self, fh, writer, row: dict) -> None:
@@ -923,7 +1001,7 @@ class Runner:
             self.log(f"drive: created {self.cfg['drive']['generated_subfolder']}/{self.run_id} = {self.folder_id}")
             for r in p.rows:
                 key = (r.shot_id, r.variant)
-                st.per_row[key] = [r.image_count, 0, 0]  # planned, generated, blocked
+                st.per_row[key] = [r.image_count, 0, 0, 0]  # planned, generated, blocked, stored (FND-N5)
                 sent, avoid = build_prompt(r.prompt, r.negative_prompt)  # fixed for the run (RS-PS-04§2.2)
                 for i in range(1, r.image_count + 1):
                     while True:
@@ -941,8 +1019,9 @@ class Runner:
                             raise StopRun(f"Gemini rate limit / quota: {res.detail}")
                         if res.kind == "image":
                             st.consecutive_errors = 0
-                            self._store(fh, writer, r, i, sent, avoid, res)
+                            st.generated += 1  # paid image returned (FND-N5)
                             st.per_row[key][1] += 1
+                            self._store(fh, writer, r, i, sent, avoid, res)  # counts `stored` on upload
                             self._check_block_rate()
                             break
                         if res.kind == "blocked":
@@ -962,7 +1041,7 @@ class Runner:
                             raise StopRun(f"{st.consecutive_errors} consecutive API errors")
                         back = g["retry_backoff_s"]
                         self.sleep(back[min(st.consecutive_errors - 1, len(back) - 1)])
-        gaps = sum(v[0] - v[1] for v in st.per_row.values())
+        gaps = sum(v[0] - v[3] for v in st.per_row.values())
         return (EXIT_GAPS if gaps else EXIT_OK), ("COMPLETE-WITH-GAPS" if gaps else "COMPLETE")
 
     def _check_block_rate(self) -> None:
@@ -998,10 +1077,17 @@ class Runner:
             "thoughts_tokens": res.usage.get("thoughts", "n/s"),
             "drive_file_id": "", "post_processing": "none", "notes": "",
         }
+        if st.generated <= g["min_mp_check_first_n"]:
+            canary_slot = len(st.canary)
+            st.canary.append(("", mp))
+        else:
+            canary_slot = None
         try:
             row["asset_id"] = self.counter.allocate()  # persisted before use: never reused
+            st.last_asset = row["asset_id"]
+            if canary_slot is not None:
+                st.canary[canary_slot] = (row["asset_id"], mp)
             row["file_name"] = f"{row['asset_id']}_{slugify(r.shot_id, 'v' + r.variant, f'i{i}')}.{ext}"
-            st.generated += 1
             row["drive_file_id"] = self.drive.upload(
                 self.folder_id, row["file_name"], res.data, res.mime,
                 f"{p.manifest.id} · run {self.run_id} · {r.shot_id}/{r.variant} #{i} · provenance in Git")
@@ -1012,7 +1098,12 @@ class Runner:
                 row["notes"] = "; ".join(notes + ["upload failed — image not stored" if failed
                                                   else f"interrupted during upload ({type(e).__name__}) — check Drive"])
                 self._write_row(fh, writer, row)
+                st.upload_failed += 1
+                self._fail(r, i, "upload-failed" if failed else "upload-interrupted",
+                           f"{row['asset_id']} generated but not confirmed stored ({row['drive_file_id']})")
             raise
+        st.stored += 1  # FND-N5: counted only once Drive returned a file ID
+        st.per_row[(r.shot_id, r.variant)][3] += 1
         if mp < p.min_mp:
             notes.append(f"below min MP {p.min_mp}")
             st.undersize.append((row["asset_id"], w, h, mp))
@@ -1023,14 +1114,77 @@ class Runner:
             raise StopRun(f"under-size: {row['asset_id']} is {w}x{h} = {mp} MP < min {p.min_mp} MP "
                           f"(image {st.generated} of the first {g['min_mp_check_first_n']}; imageSize {p.image_size} likely ignored)")
 
+    def canary_verdict(self) -> str:
+        """FND-N4: result of the first-n minimum-MP check (the runner's in-run canary)."""
+        st, p, n = self.stats, self.plan, self.cfg["guards"]["min_mp_check_first_n"]
+        need = min(n, p.total_images)
+        below = [a or "(no asset ID)" for a, mp in st.canary if mp < p.min_mp]
+        ids = ", ".join(f"{a or '?'} {mp} MP" for a, mp in st.canary)
+        if below:
+            return f"FAIL — below min MP {p.min_mp}: {', '.join(below)} (first {n} checked: {ids})"
+        if not st.canary:
+            return f"NOT REACHED — no image generated (first-{n} min-MP check)"
+        if len(st.canary) < need:
+            return f"INCOMPLETE — {len(st.canary)} of first {need} images checked, all ≥ min MP {p.min_mp} ({ids})"
+        return f"PASS — first {len(st.canary)} images ≥ min MP {p.min_mp} ({ids})"
+
+    def pops_fields(self, outcome: str, reason: str, wf: str, ended: str) -> list[str]:
+        """FND-N4: P-OPS§5 RUNLOG body fields."""
+        p, st, m = self.plan, self.stats, self.plan.manifest
+        planned = p.total_images
+        ok = st.stored
+        failed = st.blocked + (st.generated - st.stored)
+        skipped = max(planned - ok - failed, 0)
+        env = os.environ
+        if env.get("GITHUB_ACTIONS") == "true":
+            environment = (f"GitHub Actions runner {env.get('RUNNER_OS', '?')}/{env.get('RUNNER_ARCH', '?')} · "
+                           f"workflow {wf}")
+        else:
+            environment = f"local ({sys.platform}, Python {sys.version.split()[0]})"
+        environment += " · targets: Gemini API + Google Drive (production)"
+        dev = []
+        unfilled = planned - st.stored
+        if unfilled:
+            dev.append(f"{unfilled} of {planned} planned slots without a stored image")
+        if st.blocked:
+            dev.append(f"{st.blocked} safety block(s)")
+        if st.upload_failed:
+            dev.append(f"{st.upload_failed} image(s) generated but not confirmed stored (see provenance drive_file_id)")
+        if st.undersize:
+            dev.append(f"{len(st.undersize)} image(s) below min MP {p.min_mp}")
+        if outcome not in ("COMPLETE", "COMPLETE-WITH-GAPS"):
+            dev.append(f"run ended {outcome}")
+        if outcome in ("COMPLETE", "COMPLETE-WITH-GAPS"):
+            halted = "no"
+        else:
+            halted = (f"yes — {outcome}" + (f": {reason}" if reason else "")
+                      + f" · state left in: Drive run folder ID {self.folder_id or 'not created'}"
+                      + f" · last asset ID {st.last_asset or 'none allocated'}")
+        return [
+            "", "## Run (P-OPS§5)", "",
+            f"- started: {self.started.strftime('%Y-%m-%dT%H:%M:%SZ')} · ended: {ended}",
+            f"- environment: {environment}",
+            f"- operator model: tools/ps_generate.py@{self.code_version} (deterministic script, no LLM)",
+            f"- per action: provenance CSV {self.prov_path.name} is the per-action table "
+            "(one row per generated image: asset ID, Drive file ID or UPLOAD-FAILED/UNKNOWN); failures below",
+            f"- canary verdict: {self.canary_verdict()}",
+            f"- totals: ok {ok} / failed {failed} / skipped {skipped} (of {planned} planned slots; ok = stored, "
+            "failed = safety-blocked + generated-not-stored, skipped = not reached or interrupted)",
+            "- deviations: " + ("; ".join(dev) if dev else "none"),
+            f"- halted: {halted}",
+            f"- rollback performed: no (the runner never rolls back; manifest rollback is manual: "
+            f"delete Drive run folder {self.folder_id or 'n/a'}, revert the commit)",
+        ]
+
     def write_runlog(self, outcome: str, code: int, reason: str = "") -> str:
         p, st, m = self.plan, self.stats, self.plan.manifest
         planned = p.total_images
-        unfilled = planned - st.generated
+        unfilled = planned - st.stored
         rel = m.path.relative_to(self.repo_root) if is_within(m.path, self.repo_root) else m.path
         gh = os.environ
         wf = (f"{gh.get('GITHUB_SERVER_URL', 'https://github.com')}/{gh['GITHUB_REPOSITORY']}/actions/runs/{gh['GITHUB_RUN_ID']}"
               if gh.get("GITHUB_RUN_ID") and gh.get("GITHUB_REPOSITORY") else "local")
+        ended = utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
         lines = [
             f"=== RUNLOG {m.id} run {p.run_number} ===",
             f"from: OPERATOR (ps-generate runner)   to: ORCH-{self.cfg['project']}",
@@ -1039,31 +1193,33 @@ class Runner:
             f"refs: {m.id} · run id {self.run_id} · prompt batch {m.batch_rel} (r{m.batch_revision}) · workflow {wf}",
             f"outcome: {outcome}" + (f" — {reason}" if reason else "") + f" · exit code {code}",
             f"planned: {planned}",
-            f"generated: {st.generated}",
+            f"generated: {st.generated}",  # paid images; read by prior_runs (FND-6, FND-N5)
+            f"stored: {st.stored}",
             "",
             f"- manifest: {rel} · checksum {m.checksum_declared} · gate {m.gate}",
             f"- {m.approvals_line}",
             f"- prompt batch sha256 {p.batch_sha256}",
             f"- model: {p.model} · imageSize {p.image_size} · min MP {p.min_mp} · tool {self.cfg['gemini']['tool_name']}",
-            f"- started: {self.started.strftime('%Y-%m-%dT%H:%M:%SZ')} · ended: {utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')}",
             f"- drive {self.cfg['drive']['generated_subfolder']} folder ID: {self.gen_folder_id or 'not resolved'}"
             + (f" ({self.gen_folder_how})" if self.gen_folder_how else ""),
             f"- drive run folder: {self.cfg['drive']['generated_subfolder']}/{self.run_id} · ID {self.folder_id or 'not created'}",
             f"- provenance: {self.prov_path.name}",
+            *self.pops_fields(outcome, reason, wf, ended),
             "", "## Counts (RS-PS-04§3.1)", "",
-            "| planned | generated | unfilled | API calls | safety blocks | API errors | no-image responses | cost estimate USD | cost cap USD |",
-            "|---|---|---|---|---|---|---|---|---|",
-            f"| {planned} | {st.generated} | {unfilled} | {st.attempts} | {st.blocked} | {st.errors} | {st.noimage} | {st.spent:.3f} | {m.cost_cap:.2f} |",
+            "| planned | generated | unfilled | API calls | safety blocks | API errors | no-image responses | cost estimate USD | cost cap USD | stored |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+            f"| {planned} | {st.generated} | {unfilled} | {st.attempts} | {st.blocked} | {st.errors} | {st.noimage} | {st.spent:.3f} | {m.cost_cap:.2f} | {st.stored} |",
+            "", "generated = images returned by Gemini (paid) · stored = images uploaded to Drive · unfilled = planned − stored (FND-N5).",
             "", f"Tokens (usageMetadata, all calls): prompt {st.tokens['prompt']} · candidates {st.tokens['candidates']} · "
             f"thoughts {st.tokens['thoughts']} · total {st.tokens['total']}",
             "", "Cost estimate = F-0044 per-image price × every billed call (HTTP 200 responses and client timeouts); "
             f"guard applies a {self.cfg['guards']['cost_safety_margin']:.0%} safety margin. Thinking tokens are priced "
             "separately by Google — reconcile with the billing console.",
-            "", "## Per row", "", "| shot ID | variant | planned | generated | blocked |", "|---|---|---|---|---|",
+            "", "## Per row", "", "| shot ID | variant | planned | generated | blocked | stored |", "|---|---|---|---|---|---|",
         ]
         for r in p.rows:
-            pl, gen, bl = st.per_row.get((r.shot_id, r.variant), [r.image_count, 0, 0])
-            lines.append(f"| {r.shot_id} | {r.variant} | {pl} | {gen} | {bl} |")
+            pl, gen, bl, sto = st.per_row.get((r.shot_id, r.variant), [r.image_count, 0, 0, 0])
+            lines.append(f"| {r.shot_id} | {r.variant} | {pl} | {gen} | {bl} | {sto} |")
         lines += ["", "## Failures", ""]
         if st.failures:
             lines += ["| shot ID | variant | image # | call # | kind | detail |", "|---|---|---|---|---|---|"]
@@ -1136,7 +1292,7 @@ def main(argv: list[str] | None = None, *, session=None, env: dict | None = None
     plan = build_plan(mpath, cfg, repo_root, strict=strict, now=now)
     run_id = f"{plan.manifest.id or 'UNKNOWN'}-run{plan.run_number}-{now.strftime('%Y%m%dT%H%M%SZ')}"
     counter = AssetCounter(resolve_in_repo(repo_root, cfg["paths"]["counter"]), cfg["project"],
-                           [resolve_in_repo(repo_root, d) for d in cfg["paths"]["id_scan_dirs"]])
+                           scan_globs=cfg["paths"]["id_scan_globs"], root=repo_root)
     print_plan(plan, cfg, counter, run_id, log, dry=args.dry_run, strict=strict)
     if args.dry_run:
         return EXIT_OK if plan.ok else EXIT_REFUSED

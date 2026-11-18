@@ -1,4 +1,4 @@
-# PS-MAIN generation run (RS-PS-04, PS-MAIN-T-0012 r2). Operator-triggered only.
+# PS-MAIN generation run (RS-PS-04, PS-MAIN-T-0012 r2, PS-MAIN-T-0015 r3). Operator-triggered only.
 # Runs tools/ps_generate.py on an APPROVED R1 manifest (L5§3.1); the runner refuses anything else.
 # Images go to Google Drive 01-generated/<run-id>/ (app-owned folder, DR-0060); only the RUNLOG, the
 # provenance CSV and the asset counter are committed back to main (DR-0058(d); images never enter Git).
@@ -61,6 +61,9 @@ jobs:
 
       - name: Generate
         id: gen
+        # FND-N2: step timeout below the 180-min job timeout, so the artifact and commit steps always get
+        # 30 min to file the RUNLOG, provenance and asset counter after a timeout (SIGTERM → RUNLOG CANCELLED)
+        timeout-minutes: 150
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
