@@ -33,10 +33,10 @@ Selected for the pilot (DR-0053): all four. The Principal creates the accounts.
 
 | Agency | Account reference (secret://…) | Status | FACTS verified? |
 |---|---|---|---|
-| Adobe Stock | _to add_ | account not created | AI, spec, metadata: yes (F-0008, F-0009) · eligibility UNCLEAR (F-0054) |
-| Dreamstime | _to add_ | account not created | AI, spec: yes (F-0013, F-0014) · eligibility yes (F-0055) |
-| 123RF | _to add_ | account not created | AI, spec: yes (F-0018, F-0020) · agreement-only terms UNVERIFIED (F-0056, F-0060, F-0064) |
-| Vecteezy | _to add_ | account not created | AI, spec: yes (F-0028, F-0029, F-0075) |
+| Adobe Stock | Principal-held (existing account) | READY (2026-11-18, DR-0076) | AI, spec, metadata: yes (F-0008, F-0009) · eligibility UNCLEAR (F-0054) |
+| Dreamstime | Principal-held | READY (2026-11-18) | AI, spec: yes (F-0013, F-0014) · eligibility yes (F-0055) |
+| 123RF | Principal-held | READY (2026-11-18) | AI, spec: yes (F-0018, F-0020) · agreement-only terms UNVERIFIED (F-0056, F-0060, F-0064) |
+| Vecteezy | Principal-held | PENDING APPROVAL (2026-11-18) | AI, spec: yes (F-0028, F-0029, F-0075) |
 
 ## Niches
 - Focus: any — chosen by demand data (RS-PS-01)
