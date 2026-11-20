@@ -10,6 +10,12 @@
 # _review/FETCH_STATUS.txt on every run, which the auditor reads.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Diagnostic log the audit agent can read (no secrets are ever printed by this script).
+mkdir -p _review
+exec > >(tee -a _review/SETUP_LOG.txt) 2>&1
+echo "=== codex-setup start $(date -u +%FT%TZ) pwd=$(pwd) python=$(command -v python3) ==="
+for v in GDRIVE_CLIENT_ID GDRIVE_CLIENT_SECRET GDRIVE_REFRESH_TOKEN; do if [ -n "${!v:-}" ]; then echo "$v: present"; else echo "$v: MISSING"; fi; done
 python3 -m pip install -r tools/requirements-generate.txt || echo "WARNING: pip install failed"
 # Soft-fail: a failed fetch must not block the environment; the audit then reports an empty _review/.
 python3 tools/fetch_drive_review.py || echo "WARNING: Drive review fetch failed (exit $?) - _review/ may be empty; report this in the audit."
+echo "=== codex-setup end $(date -u +%FT%TZ) ==="
