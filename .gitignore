@@ -9,6 +9,7 @@ credentials*.json
 
 # Large media live in Google Drive, not Git (projects/ROOT/profile.md)
 projects/*/media/
+_review/
 *.png
 *.jpg
 *.jpeg
