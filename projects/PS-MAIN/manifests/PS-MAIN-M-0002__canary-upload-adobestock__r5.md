@@ -190,5 +190,5 @@ extra stop conditions (beyond P-OPS§4):
 - (o) any doubt.
 
 checksum: sha256:650b22447df00557078842b5939ab065fffee071d29b5320dbf2c8874e88e839
-approvals: DRAFT — awaiting Principal
+approvals: APPROVED Principal 2026-11-21T15:47Z (DR-0105; E7 recorded there)
 === END MANIFEST ===
