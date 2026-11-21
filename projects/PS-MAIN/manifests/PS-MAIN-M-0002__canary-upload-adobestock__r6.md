@@ -204,5 +204,5 @@ extra stop conditions (beyond P-OPS§4):
 - (p) the selection guard fails (actions 6, 7, 11, 12): the portal cannot submit a selection, or the selected items are not exactly 2 (then 8) with the listed names (DR-0107 Q-?3 A).
 
 checksum: sha256:17aabaf4906ea33750a6b43a92ccda8902e4141b0b5aa1e59b700c5e03d6962a
-approvals: DRAFT — awaiting Principal
+approvals: APPROVED Principal 2026-11-21T20:24Z (DR-0112; AM-0017; E7 per DR-0105; E9 record DR-0108)
 === END MANIFEST ===
