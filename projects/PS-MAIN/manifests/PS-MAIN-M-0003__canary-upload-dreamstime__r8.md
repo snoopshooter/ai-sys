@@ -231,5 +231,5 @@ extra stop conditions (beyond P-OPS§4):
 - (u) a required label (tab, category, licence, field name, control) is shown in a language other than English or does not match as named under the label rule; there is no translation mapping and the Operator does not change the site language (see "portal language"; DR-0114).
 
 checksum: sha256:ad96efe7bbd3adbb740c4bc792f7a9cfb520189e124071b6008d589a2252f236
-approvals: DRAFT — awaiting audits (AM-0017)
+approvals: APPROVED Principal 2026-11-21T21:28Z (AM-0017 notice; DR-0123; E10 DR-0120)
 === END MANIFEST ===
