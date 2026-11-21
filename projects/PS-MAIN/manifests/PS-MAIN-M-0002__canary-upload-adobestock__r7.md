@@ -222,5 +222,5 @@ extra stop conditions (beyond P-OPS§4):
 - (r) any of U1–U3 would be labelled, selected or submitted, or is missing, renamed or submitted at actions 3, 8 or 13 (DR-0113(1)).
 
 checksum: sha256:c373db3cb7e55899283a0ad6f5270faad53f131f4bcc4cfaa7d8f192647ee883
-approvals: DRAFT — awaiting audits (AM-0017)
+approvals: APPROVED Principal 2026-11-21T21:06Z (AM-0017 notice; DR-0117)
 === END MANIFEST ===
