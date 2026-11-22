@@ -256,5 +256,5 @@ extra stop conditions (beyond P-OPS§4):
 - (v) 'Save work' (actions 5, 10): no 'Save work' control found under the label rule, the panel shows more than one file or another file, a save error or validation message, an item of the checked value list not persisted at the persistence check, or page data (where readable) differing from the panel (DR-0133(1); DR-0135); and 'Include in submission' not found under the label rule or not tickable in actions 4 / 9 (DR-0135).
 
 checksum: sha256:f20b19c608d3f3591230a3b025407bac32b69d9b21238f109bba54e4c075e8c6
-approvals: DRAFT — awaiting audits (AM-0017)
+approvals: APPROVED Principal 2026-11-22T13:25Z (AM-0017 notice; DR-0139)
 === END MANIFEST ===
