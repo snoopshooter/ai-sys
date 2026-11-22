@@ -170,5 +170,5 @@ extra stop conditions (beyond P-OPS§4.1: unexpected state or response, errors a
 - (l) any doubt.
 
 checksum: sha256:ed02dd9bf770a266f76ee1f7afee34a94a2198d059f3227d81f7e51abe844bc3
-approvals: DRAFT — awaiting ORCH-PS-MAIN (gate L5§3.1); format when approved: `approvals: APPROVED ORCH-PS-MAIN <YYYY-MM-DDTHH:MMZ> (<approval DR>)`
+approvals: APPROVED ORCH-PS-MAIN 2026-11-22T13:40Z (DR-0145)
 === END MANIFEST ===
