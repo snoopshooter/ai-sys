@@ -245,5 +245,5 @@ extra stop conditions (beyond P-OPS§4):
 - (v) a file name in the upload area cannot be read in full (from its detail/edit panel or the page's own full-name display) on any grid page, not every grid page could be checked, or reading a name would need a field change, tick or save by the Operator, or a save prompt appears (do not save) (DR-0125; DR-0130(5); fields the detail panel pre-fills by itself on opening are not a change by the Operator: close the panel without saving).
 
 checksum: sha256:1fbbe90840fba8c6a411f46d6556c67a4cb8c1ad3d902b9a9afd32a89794d8a0
-approvals: DRAFT — awaiting audits (AM-0017)
+approvals: APPROVED Principal 2026-11-22T08:40Z (AM-0017 notice; DR-0134; E10 DR-0120)
 === END MANIFEST ===
