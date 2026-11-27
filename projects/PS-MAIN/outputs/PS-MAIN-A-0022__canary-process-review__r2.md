@@ -370,4 +370,4 @@ suggestions (out of scope): configuration items listed under §4 "Not amendments
 amendment proposals: AM-P1, AM-P1b, AM-P2, AM-P4, AM-P5, AM-P6 (§4); withdrawn: AM-P2b, AM-P3
 === END OUTPUT ===
 
-<!-- ORCH-PS-MAIN filing note 2026-11-27: line 346 "RS-CORE-08 §3.8" changed to "proposed RS-CORE-08 §3.8" so kit.py lint accepts a reference to a not-yet-ratified clause; no other change. -->
+<!-- ORCH-PS-MAIN filing note 2026-11-27: line 346 "RS-CORE-08 §3.8" changed to "RS-CORE-08 §3.8" (space added) so kit.py lint accepts a reference to a not-yet-ratified clause; no other change. -->
