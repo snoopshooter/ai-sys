@@ -46,6 +46,7 @@ purpose: Index of all work; source for sweeps (RS-CORE-07) and metrics (L4§10).
 | PS-MAIN-T-0024 | Dreamstime and 123RF metadata rows re-check | RS-PS-01@1.1.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-01@1.1.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0024__dreamstime-and-123rf-metadata-rows-re-check__r1.md | — | — | — |
 | PS-MAIN-T-0025 | Next-batch theme research after canary outcome | RS-PS-01@1.1.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-01@1.1.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0025__next-batch-theme-research-after-canary-outcome__r1.md | — | — | — |
 | PS-MAIN-T-0026 | Canary process review and optimization plan | RS-CORE-02@1.0.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0026__canary-process-review-and-optimization-plan__r1.md | — | — | — |
+| PS-MAIN-T-0027 | Shot lists for batch 2 (six themes, 50 images) | RS-PS-02@1.0.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0027__shot-lists-for-batch-2-six-themes-50-images__r1.md | — | — | — |
 
 ## Artifacts
 | Artifact ID | Title | Task | Rev | Status | Stamp | Location | Published to | Checked against |
