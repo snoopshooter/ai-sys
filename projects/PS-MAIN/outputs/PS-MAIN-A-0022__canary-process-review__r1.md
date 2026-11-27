@@ -179,7 +179,7 @@ affected past work: none
 target: L5§3.4 (1.0.0)   level: Lw   bump: MINOR
 origin: task PS-MAIN-T-0026 (I-2)
 current text: "**§3.4** An approval expires after 72 hours or on any change to the manifest."
-new text: "**§3.4** An approval expires after 72 hours or on any change to the manifest. A ruling that RS-CORE-08§3.8 allows and that is listed in the approvals line is not a change; any other new instruction to the Operator is."
+new text: "**§3.4** An approval expires after 72 hours or on any change to the manifest. A ruling that RS-CORE-08 proposed clause 3.8 (AM-P2) allows and that is listed in the approvals line is not a change; any other new instruction to the Operator is."
 reason: without it, AM-P2 rulings would sit in tension with L5§3.4.
 collateral: AM-0017 overlay on L5§3.3 (no conflict); P-OPS§2.1 "approval not expired" (consistent); P-OPS§6.1 (consistent).
 affected past work: none
