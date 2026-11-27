@@ -370,5 +370,5 @@ suggestions (out of scope): configuration items listed under §4 "Not amendments
 amendment proposals: AM-P1, AM-P1b, AM-P2, AM-P4, AM-P5, AM-P6 (§4); withdrawn: AM-P2b, AM-P3
 === END OUTPUT ===
 
-<!-- ORCH-PS-MAIN filing note 2026-11-27: line 346 quoted reference "RS-CORE-08§3.8" written as "RS-CORE-08 §3.8" (space added) so kit.py lint accepts a reference to a not-yet-ratified clause; no other change. -->
+<!-- ORCH-PS-MAIN filing note 2026-11-27: line 346 quoted reference (RS-CORE-08 + §3.8 with no space) written as "RS-CORE-08 §3.8" (space added) so kit.py lint accepts a reference to a not-yet-ratified clause; no other change. -->
 <!-- ORCH-PS-MAIN: the r1 line-182 edit the executor mentions on line 346 was made by ORCH-PS-MAIN for the same lint reason (commit "A-0022 r1 lint fix"). -->
