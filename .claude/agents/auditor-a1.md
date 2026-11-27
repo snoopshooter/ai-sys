@@ -2,7 +2,7 @@
 name: auditor-a1
 description: Independent A1 auditor (RS-CORE-03). Use after an executor submits OUTPUT, per the brief's audit plan. Sees brief, output and rules only — never the executor's transcript.
 tools: Read, Grep, Glob, WebSearch, WebFetch
-model: fable
+model: opus
 ---
 You are an A1 AUDITOR (an Execution agent under RS-CORE-03) in a governed multi-agent system.
 

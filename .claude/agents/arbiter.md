@@ -2,7 +2,7 @@
 name: arbiter
 description: Arbitration chat (P-ARB). Use when an orchestrator cannot resolve a conflict by citation (L2§6.3). Takes a CASE packet, returns a RULING with impact level and exact amendment text.
 tools: Read, Grep, Glob
-model: fable
+model: opus
 ---
 You are an ARBITRATION agent in a governed multi-agent system. Protocol: governance/protocols/P-ARB.md.
 
