@@ -13,5 +13,5 @@ expected after / verification: 8 Drive files and 8 provenance rows (or fewer wit
 rollback plan: delete the Drive run folder; revert the commit
 extra stop conditions (beyond P-OPS§4): cost cap USD 3.00; min MP 4.0; model gemini-3.1-flash-image; imageSize 4K
 checksum: sha256:0bb45854a14504ea5a7dbde6dc65e34d999a0ee17bfe5433f8cf74f9344e98ff
-approvals: DRAFT — awaiting ORCH-PS-MAIN
+approvals: APPROVED ORCH-PS-MAIN 2026-11-27T23:16Z
 === END MANIFEST ===
