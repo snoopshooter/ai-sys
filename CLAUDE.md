@@ -34,3 +34,11 @@ Working-chat exploration happens interactively with the Principal, not via a sub
 - External actions only via `operator` with a manifest whose status is APPROVED and whose gate matches L5§3; for R3 the Principal must approve in this session by quoting ID and checksum.
 - Never print secrets; credentials live in environment variables / MCP config (L5§6).
 - Never edit `governance/` except during a ratified recompilation (L1§2.4).
+
+## Usage economy (DR-0166; AM-0019, AM-0020)
+- Start a new chat for each pipeline stage (research → shot list → prompts → generation → curation → metadata → upload); hand over with the latest DRs, not the chat.
+- Never read whole registers: grep the DR/F IDs you need. Old DRs are in registers/DECISIONS_ARCHIVE.md.
+- R1 work (research, shot lists, prompts, generation manifests): one Codex audit (A2 provider) replaces A1 + A2 (AM-0019). Claude A1 only for R2/R3 (uploads).
+- PASS-WITH-MINORS = accept and log; no rewrite, no re-audit (AM-0020). Delta re-audits read the diff only.
+- Routine agents run on Sonnet; use Opus only for research or when a task needs it.
+- Keep messages to the Principal short; batch commits.
