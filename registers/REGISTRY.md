@@ -49,6 +49,7 @@ purpose: Index of all work; source for sweeps (RS-CORE-07) and metrics (L4§10).
 | PS-MAIN-T-0027 | Shot lists for batch 2 (six themes, 50 images) | RS-PS-02@1.0.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0027__shot-lists-for-batch-2-six-themes-50-images__r1.md | — | — | — |
 | PS-MAIN-T-0028 | Prompt batches for batch 2 (canary 2 + full 50) | RS-PS-03@1.0.0 | R1 | DRAFT | — | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-03@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0028__prompt-batches-for-batch-2-canary-2-full-50__r1.md | — | — | — |
 | PS-MAIN-T-0029 | Adobe Stock metadata CSV for batch 2 (50 images) | RS-PS-07@1.0.0 | R2 | ACCEPTED | A-0026 r2 | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L5@1.0.0 L6@1.1.0 DL-PS-2@1.0.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-07@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0029__adobe-stock-metadata-csv-for-batch-2-50-images__r1.md | — | — | — |
+| PS-MAIN-T-0030 | 123RF metadata CSV for batch 2 (48 images) | RS-PS-07@1.0.0 | R2 | ACCEPTED | A-0027 r1 | self-check + A1 | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L5@1.0.0 L6@1.1.0 DL-PS-2@1.0.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-07@1.0.0 | projects/PS-MAIN/briefs/PS-MAIN-T-0030__123rf-metadata-csv-for-batch-2-48-images__r1.md | — | — | — |
 
 ## Artifacts
 | Artifact ID | Title | Task | Rev | Status | Stamp | Location | Published to | Checked against |
