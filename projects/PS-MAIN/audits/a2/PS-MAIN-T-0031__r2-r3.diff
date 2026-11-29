@@ -1,0 +1,97 @@
+--- outputs/PS-MAIN-A-0028__batch-3-shot-lists__r2.md	2026-11-29 16:25:53
++++ outputs/PS-MAIN-A-0028__batch-3-shot-lists__r3.md	2026-11-29 16:28:47
+@@ -1,16 +1,32 @@
+-# PS-MAIN-A-0028 — Batch 3 shot lists, five themes, 50 shots — r2
++# PS-MAIN-A-0028 — Batch 3 shot lists, five themes, 50 shots — r3
+ 
+ | field | value |
+ |---|---|
+-| artifact | PS-MAIN-A-0028 r2 (supersedes r1 once accepted). Status: SUBMITTED, not accepted. Acceptance belongs to ORCH-PS-MAIN (L4 clause 8.1). |
++| artifact | PS-MAIN-A-0028 r3 (supersedes r2 once accepted). Status: SUBMITTED, not accepted. Acceptance belongs to ORCH-PS-MAIN (L4 clause 8.1). |
+ | task | PS-MAIN-T-0031 (RS-PS-02@1.0.0, risk R1) |
+-| revision | r2 (after A2 r1 FAIL, DR-0177; P-EXEC clause 5.1) |
++| revision | r3 (after A2 delta r2 FAIL, DR-0178; P-EXEC clause 5.1) |
+ | date | 2026-11-29 |
+ | produced by | EXEC (Claude Sonnet, executor subagent), task PS-MAIN-T-0031 |
+ | stamp | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0 (+ ratified pending AM-0015..AM-0020 as listed in the load-set) |
+ | refs | BRIEF PS-MAIN-T-0031; AUDIT PS-MAIN-T-0031 A2 r1 (projects/PS-MAIN/audits/a2/PS-MAIN-T-0031__A2-audit__r1.md); A-0028 r1; DR-0177; DR-0054, DR-0156, DR-0160, DR-0161, DR-0175, DR-0176; AM-0018; F-0008, F-0018, F-0043; A-0021 r2 (sections C, D, F); A-0011 r3; A-0023 r2 |
+ | inputs used | the brief; DR-0176 allocation (SUR 10, HOME 10, SUMR 10, SKIN 10, BTS 10; graduation excluded); A-0021 r2 sections C, D, F, G3; A-0011 r3 (SUR, HOME, MOM, GRAD, FARM, BG rows); A-0023 r2 (section 0, section 2 change table, all theme tables); the project profile in the load-set |
+ 
++## Change note r2 → r3 (A2 delta r2 FAIL, DR-0178; lines actually modified)
++
++SKIN-B3-S09 replaces SKIN-B3-S05 as a canary, because S09 outranks S05 under the stated tie-break (S05 carries repeated fine leaf detail; S09 carries none of the disfavoured properties). Final canary list: SUMR-B3-S01, S07, S10; SKIN-B3-S02, S06, S09; BTS-B3-S01, S06, S10 (exactly 9; none from SUR or HOME). No row concept or QC rating changed. The modified lines are:
++
++| location | change |
++|---|---|
++| Title and header table (title, artifact, revision) | r2 → r3 |
++| SKIN-B3-S05, canary cell | yes → no |
++| SKIN-B3-S09, canary cell | no → yes |
++| Section 1 table, SKIN row, canary column | S02, S05, S06 → S02, S06, S09 |
++| Change note r1 → r2, FND-6 row | "canary kept" → "canary dropped in r3" |
++| Change note r1 → r2, canary reselection, SKIN bullet and final canary list | SKIN canaries corrected to S02, S06, S09 |
++| Section 7, Canary line | SKIN-B3-S02, S06, S09 |
++| Output Report, criterion 5 | SKIN S02, S06, S09 |
++| This r2 → r3 note | added |
++
+ ## Change note r1 → r2 (A2 r1 FAIL, DR-0177; for a diff-only delta audit)
+ 
+ Reading applied (DR-0177 (1)): "shared subject set" includes the same functional classes and object roles. Removing a prop from an earlier set, or extracting one component of it, stays in-family when that component remains the hero. Each Major row was replaced with a concept in a new object class and role, not by stripping or swapping parts.
+@@ -24,14 +40,14 @@
+ | FND-4 | Major | FIXED | SKIN-B3-S06 (all cells except ID, use case, ratio, copy space) | Soap bars replaced by raw shea butter with three shea nuts on a dark walnut board (an ingredient absent from both portfolios). SOC, 1:1, right half kept. Still a canary. |
+ | FND-5 | Minor | FIXED | QC cell (and canary cell where marked) of: SUMR-B3-S01 low (0)→medium (2); SUMR-B3-S07 low (0)→medium (2); SUMR-B3-S10 low (0)→medium (2); SKIN-B3-S02 low (0)→medium (1); SKIN-B3-S06 (new row, medium (2)); BTS-B3-S06 low (0)→medium (2); BTS-B3-S09 low (0)→high (3), canary yes→no; BTS-B3-S01 and BTS-B3-S10 (new rows, medium (2)) | Every named geometry, object-contact, repeated-detail and text-attraction risk is now counted (named in each QC cell). No canary candidate remains at 0. |
+ | FND-5 | Minor | FIXED | Re-scored competitors so the ranking is fair: SUMR-B3-S05 medium (1)→(2); SUMR-B3-S06 medium (1)→(2); SKIN-B3-S08 medium (1)→high (3); BTS-B3-S03 medium (1)→(2) (QC cells only) | These rows were at count 1 and could outrank the canary candidates; their counts now include all named risks. |
+-| FND-6 | Minor | FIXED | SKIN-B3-S05 QC cell low (0)→medium (2) (spatula contact across the bowl; fine repeated leaf detail of the eucalyptus sprig); canary kept | The composition is unchanged; the rating is raised. |
++| FND-6 | Minor | FIXED | SKIN-B3-S05 QC cell low (0)→medium (2) (spatula contact across the bowl; fine repeated leaf detail of the eucalyptus sprig); canary dropped in r3 | The composition is unchanged; the rating is raised. |
+ | FND-7 | Note | KEPT as a limitation | Output Report, known limitations | Fact IDs F-0008, F-0018, F-0043, the timing estimates and the Adobe-inventory statement were supplied without operative source links in the audit inputs; not re-verified here (L6 clause 5.3). |
+ 
+ **Canary reselection (brief criterion 5, still exactly 9).** Rule: fewest named risks; among rows tied at the lowest count (2), prefer rows with no glass or liquid, no text-attracting surface and no repeated fine detail.
+ - SUMR: unchanged, S01, S07, S10 (tie at 2 with S02, S03, S05, S06, S08; those carry liquid, repeated-detail or weave risks).
+-- SKIN: unchanged, S02 (count 1), S05, S06 (S01, S03, S04, S07, S09, S10 carry glass, liquid, text-attracting packaging or reflective frames).
++- SKIN: S02 (count 1), S06, S09 (S01, S03, S04, S07, S10 carry glass, liquid or text-attracting packaging; S05 carries repeated fine leaf detail). Corrected in r3 (DR-0178).
+ - BTS: changed. S09 leaves (now high). S01 (new clay row) enters. Final S01, S06, S10 (S02, S03, S05, S07, S08 carry repeated-detail, glass or text-attraction risks).
+-- Final canary list: SUMR-B3-S01, SUMR-B3-S07, SUMR-B3-S10, SKIN-B3-S02, SKIN-B3-S05, SKIN-B3-S06, BTS-B3-S01, BTS-B3-S06, BTS-B3-S10. None from SUR or HOME.
++- Final canary list: SUMR-B3-S01, SUMR-B3-S07, SUMR-B3-S10, SKIN-B3-S02, SKIN-B3-S06, SKIN-B3-S09, BTS-B3-S01, BTS-B3-S06, BTS-B3-S10. None from SUR or HOME.
+ 
+ Other changed text (no row concept changed): section 0 Canary bullet; section 1 canary column for BTS; summaries of SKIN, BTS, HOME and SUR; the "check within theme" lists for SUMR (no change in content), SKIN, BTS, SUR and HOME; section 7 totals (high 6, low 0, medium 44; canary list); Output Report. All other rows are unchanged.
+ 
+@@ -56,7 +72,7 @@
+ | order | theme | code | shots | ratios used | canary |
+ |---|---|---|---|---|---|
+ | 1 | Summer refreshment still life | SUMR | 10 | 3:2, 4:3, 2:3, 3:4, 1:1, 21:9, 9:16, 16:9 | S01, S07, S10 |
+-| 2 | Unbranded skincare scenes | SKIN | 10 | 3:2, 21:9, 16:9, 3:4, 4:3, 1:1, 2:3, 9:16 | S02, S05, S06 |
++| 2 | Unbranded skincare scenes | SKIN | 10 | 3:2, 21:9, 16:9, 3:4, 4:3, 1:1, 2:3, 9:16 | S02, S06, S09 |
+ | 3 | Back to school 2027 | BTS | 10 | 3:2, 4:3, 1:1, 16:9, 21:9, 2:3, 3:4, 9:16 | S01, S06, S10 |
+ | 4 | Surreal/playful still life | SUR | 10 | 4:3, 16:9, 3:2, 3:4, 21:9, 1:1, 2:3, 9:16 | none |
+ | 5 | Home energy transition | HOME | 10 | 3:2, 4:3, 1:1, 16:9, 2:3, 21:9, 3:4 | none |
+@@ -96,11 +112,11 @@
+ | SKIN-B3-S02 | WEB | A single thick swirl of smooth white cream smeared across a pale pink ceramic tile, texture swatch, no container; top-down, swirl in the right half; even soft light with a gentle sheen; soft, tactile | 21:9 | left half | scale (full swirl ↔ close on the ridged texture); arrangement (one swirl ↔ two overlapping smears) | medium (1) — swirl ridges must stay continuous | **yes** | white cream texture swatch | none close |
+ | SKIN-B3-S03 | BLOG | A freshly cut aloe vera leaf lying beside a plain white squeeze tube (no print, no label, cap on), a thin line of clear aloe gel along the leaf; pale green seamless surface; 30° high view, objects in the right two-thirds; soft daylight; fresh, botanical | 16:9 | left third | viewpoint (30° high ↔ top-down); scale (leaf and tube ↔ close on the gel line) | medium (2) — the tube may attract printed text; gel translucency | no | aloe vera leaf with blank squeeze tube | none close |
+ | SKIN-B3-S04 | PACK | A small clear glass jar with a plain metal lid, filled with golden rosehip oil, beside a handful of dried rosehips on a pale oak board; eye-level, jar in the lower centre; warm side light; natural, warm | 3:4 | top half | viewpoint (eye-level ↔ 30° high); scale (jar and hips ↔ close on the oil and hips) | medium (2) — glass and liquid refraction; many small similar hips | no | rosehip oil jar with dried rosehips | none close |
+-| SKIN-B3-S05 | PRES | A speckled ceramic bowl of smooth sage-green clay mask with a flat wooden spatula resting across it and one dried eucalyptus sprig beside it; pale stone surface; 45° view, bowl in the lower right; soft diffuse light; calm | 4:3 | upper left | viewpoint (45° ↔ top-down); scale (bowl and spatula ↔ close on the clay surface) | medium (2) — wooden spatula resting across the bowl (contact); fine repeated leaf detail of the eucalyptus sprig | **yes** | green clay mask in a ceramic bowl | none close |
++| SKIN-B3-S05 | PRES | A speckled ceramic bowl of smooth sage-green clay mask with a flat wooden spatula resting across it and one dried eucalyptus sprig beside it; pale stone surface; 45° view, bowl in the lower right; soft diffuse light; calm | 4:3 | upper left | viewpoint (45° ↔ top-down); scale (bowl and spatula ↔ close on the clay surface) | medium (2) — wooden spatula resting across the bowl (contact); fine repeated leaf detail of the eucalyptus sprig | no | green clay mask in a ceramic bowl | none close |
+ | SKIN-B3-S06 | SOC | A rough chunk of raw shea butter with three whole shea nuts beside it, on a rough dark walnut board; eye-level 3/4 view, chunk in the left half; soft side light; earthy | 1:1 | right half | viewpoint (eye-level 3/4 ↔ top-down); scale (chunk and nuts ↔ close on the butter surface) | medium (2) — irregular chunk edges; repeated nut shapes | **yes** | raw shea butter with shea nuts | none close (no butter, nut or oil-block subject in MOM-B2-S08 or any other row) |
+ | SKIN-B3-S07 | BLOG | A plain white cream jar, lid resting beside it, filled with smooth white cream, with three thick cucumber slices and a whole mini cucumber; pale mint tile; 30° high view, objects in the lower half; soft daylight; cool, fresh | 2:3 | top third | viewpoint (30° high ↔ top-down); scale (jar and cucumbers ↔ close on the cream surface and slices) | medium (2) — jar rim and interior edges; translucent slices | no | blank cream jar with cucumber slices | MOM-B2-S08 (blank jars): not a repeat, cucumber is the ingredient lead and the setting is mint tile |
+ | SKIN-B3-S08 | WEB | A plain frosted-glass bottle with a plain white cap, no label, with pink rose petals around its base; pale grey-pink seamless backdrop; eye-level, bottle in the left third; soft side light; gentle | 3:2 | right half | viewpoint (eye-level ↔ 30° high); arrangement (petals around the base ↔ a few petals on one side) | high (3) — frosted glass edge and glow; the bottle surface may attract printed text; scattered petals of repeated shape | no | frosted glass bottle with rose petals | MOM-S05, MOM-S10 (rose petals, no bottle): not a repeat, a bottle is the subject |
+-| SKIN-B3-S09 | SOC | A rose quartz facial roller (smooth pink stone barrels on a plain gold-tone frame, no engraving) lying on a pale grey stone slab; top-down, roller diagonal in the lower half; soft diffuse light; serene | 9:16 | top third | viewpoint (top-down ↔ 30° high); scale (roller ↔ close on the stone barrel) | medium (2) — frame symmetry and joints; polished stone reflections | no | rose quartz facial roller | none close |
++| SKIN-B3-S09 | SOC | A rose quartz facial roller (smooth pink stone barrels on a plain gold-tone frame, no engraving) lying on a pale grey stone slab; top-down, roller diagonal in the lower half; soft diffuse light; serene | 9:16 | top third | viewpoint (top-down ↔ 30° high); scale (roller ↔ close on the stone barrel) | medium (2) — frame symmetry and joints; polished stone reflections | **yes** | rose quartz facial roller | none close |
+ | SKIN-B3-S10 | ADV | A blank white pump-dispenser bottle (no print or label) standing beside two halved pink grapefruits; coral-pink seamless backdrop; eye-level, bottle in the left third; bright soft light; fresh | 3:4 | top half | viewpoint (eye-level ↔ 30° high); arrangement (bottle with two halves ↔ bottle with one half and a whole fruit) | medium (2) — pump nozzle geometry; the bottle may attract printed text | no | pump bottle with halved pink grapefruit | none close |
+ 
+ **Check within SKIN (criterion 6).** Main subject and setting pairs: dropper bottle on linen · cream swatch on pink tile · aloe leaf and tube on green · rosehip jar on oak · clay bowl on stone · shea butter and nuts on a walnut board · cream jar and cucumbers on mint tile · frosted bottle with petals on grey-pink · rose quartz roller on stone slab · pump bottle with grapefruit on coral. S05 (stone surface) and S09 (stone slab) share a surface type only; their main subjects differ.
+@@ -173,7 +189,7 @@
+ ## 7. Batch totals
+ 
+ - Shots: 50 (10 per theme). IDs follow the pattern `<code>-B3-S<nn>`; order SUMR, SKIN, BTS, SUR, HOME.
+-- Canary: 9 (SUMR-B3-S01, S07, S10; SKIN-B3-S02, S05, S06; BTS-B3-S01, S06, S10); all rated medium after the re-score; none from SUR or HOME.
++- Canary: 9 (SUMR-B3-S01, S07, S10; SKIN-B3-S02, S06, S09; BTS-B3-S01, S06, S10); all rated medium after the re-score; none from SUR or HOME.
+ - QC risk: high 6 (SUMR S04, S09; SKIN S08; BTS S04, S09; SUR S05) — SUMR 2, SKIN 1, BTS 2, SUR 1, HOME 0 (limit 2 per theme). Low 0. Medium 44.
+ - Ratios per theme: SUMR 8, SKIN 8, BTS 8, SUR 8, HOME 7 distinct (minimum 3).
+ 
+@@ -190,7 +206,7 @@
+  2 ✓ exactly 50 shots, 10 per theme; IDs <code>-B3-S<nn> with codes SUR, HOME, SUMR, SKIN, BTS; order SUMR, SKIN, BTS, SUR, HOME (section 1)
+  3 ✓ no people, body parts, readable text, brands or protected designs (section 0 and per-row descriptions); only allowed ratios; at least 7 distinct ratios per theme (section 1); copy space stated per row
+  4 ✓ "nearest existing row" column in every table cites the closest row or "none close"
+- 5 ✓ QC flag with counted reasons per row; exactly 9 canary rows (SUMR S01, S07, S10; SKIN S02, S05, S06; BTS S01, S06, S10; all medium after the re-score; none in SUR or HOME); nameable subject per row
++ 5 ✓ QC flag with counted reasons per row; exactly 9 canary rows (SUMR S01, S07, S10; SKIN S02, S06, S09; BTS S01, S06, S10; all medium after the re-score; none in SUR or HOME); nameable subject per row
+  6 ✓ a "check within theme" paragraph per theme lists the main subject and setting pairs; no two share both
+ decisions taken (with citations): ratings use the A-0023 r2 scale (brief constraints); SUR food-in-clothing gags set to 0 (brief limit 2); highs kept at or below 2 per theme (brief); canary picked as the 3 lowest-risk rows per new theme by the stated rule (brief criterion 5; RS-PS-03 clause 2.4, DR-0161); five Major rows replaced with new object classes under the DR-0177 reading (same functional classes and object roles are the same family); FND-5 and FND-6 applied; concepts derived from A-0021 r2 sections C and F for the four non-surreal themes, with G3 used only as inspiration and its used concepts avoided (brief); apple-for-teacher and plain pencil-mug flat lays avoided as cliches (DR-0156); SKIN moods carry no efficacy wording (brief); HOME shows no manufacturer-identifiable design (brief)
+ facts used: F-0008 (Adobe at most 3 similar), F-0018 (123RF bars names, brands, dates, trademarked designs), F-0043 (allowed ratios) — status as stated in the brief; I did not re-check their register status. Timing dates (summer about 1 Jun, back to school about 15 Jul) come from A-0021 r2 section D and are estimates there.   new facts found: none
