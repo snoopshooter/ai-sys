@@ -1,0 +1,7 @@
+Decided for PS-MAIN (AM-0019: for R1 work this single A2 audit replaces A1 + A2; AM-0020: PASS-WITH-MINORS is accepted without revision). Subject: batch-3 shot list A-0028 r1 (50 shots: SUMR, SKIN, BTS, SUR, HOME; 10 each; DR-0176).
+
+1. Check every brief acceptance criterion (counts, IDs, order, ratios, copy space, QC flags with counts, exactly 9 canary rows from SUMR/SKIN/BTS only, nameable subject per row).
+2. IP and content: no people, body parts, readable text, numbers, logos, brand or trade-dress designs, flags, artist styles, identifiable places. Pay special attention to SKIN (blank unbranded packaging, no efficacy claims), HOME (generic equipment; thermostats without readable digits), BTS (generic supplies, no branded designs, no countable letters/numbers).
+3. Similar-content risk (Adobe F-0008, DR-0156): judge each row's 'nearest existing row' claim against the two input shot lists named in the brief (A-0011 r3, A-0023 r2) — read those files for this purpose. Flag any shot that is the same concept family (shared subject set + same gag/concept; a one-class change counts as the same family, DR-0160 FND-12), and any two batch-3 shots that are near-duplicates of each other. The producer flags SUR-B3-S08 (swap-a-part gag like SUR-S11/S12) and BTS-B3-S01/S10 vs GRAD-B2-S04/S10 — rule on them.
+4. Generator feasibility: flag any shot whose QC rating looks understated.
+5. Criteria, findings (Major/Minor/Note), verdict as usual.
