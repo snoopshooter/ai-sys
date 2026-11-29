@@ -13,5 +13,5 @@ expected after / verification: 9 Drive files and 9 provenance rows (or fewer wit
 rollback plan: delete the Drive run folder only; the asset counter, provenance CSV and RUNLOG are kept (DR-0163)
 extra stop conditions (beyond P-OPS§4): cost cap USD 3.00; min MP 4.0; model gemini-3.1-flash-image; imageSize 4K
 checksum: sha256:c0712f3a634c3dec59290971d4bbf4ca6fc11d41b416981a56a726adabe8a4a5
-approvals: DRAFT — awaiting ORCH-PS-MAIN
+approvals: APPROVED ORCH-PS-MAIN 2026-11-29T14:36Z
 === END MANIFEST ===
