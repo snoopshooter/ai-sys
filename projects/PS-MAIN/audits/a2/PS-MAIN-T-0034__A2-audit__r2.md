@@ -1,0 +1,26 @@
+=== AUDIT PS-MAIN-T-0034 r2 A2 ===
+auditor model: GPT-5.6 Sol (OpenAI)   independent: yes
+scope / sample: Delta audit of 100% of the supplied r1→r2 diff only, as required by DR-0166 and the packet. Reviewed the four replacement rows HOME-B4-S01, S03, S08 and S10; their declared comparisons with the supplied A-0011 r3, A-0023 r2 and A-0028 r3 HOME/FARM families; all other changed lines for revision-scope compliance and internal consistency; and the resulting HOME use-case, ratio, high-QC, content-restriction and within-theme totals. No unchanged row or generated image was re-audited. The only shot-list rows changed are the four authorized HOME rows. The other diff changes are revision metadata, the required “Changes in r2” section, Output Report revision references, or consequential HOME summaries/totals/limitations; no unauthorized concept was altered.
+
+criteria:
+ 1 MET (The four replacements cure the two r1 Major family repeats and the two relevance concerns without introducing a new duplicate under the DR-0177(1) functional-class rule. HOME-B4-S01 is a heat-pump tumble dryer performing laundry drying, distinct from HOME-S14’s cooking function and HOME-S20’s hot-water storage. HOME-B4-S08 is a fridge-freezer performing cold storage, distinct from HOME-S14’s cooking function. Per the packet’s explicit ruling instruction, drying, cooling and cooking are different appliance functional classes absent the same concept. HOME-B4-S03 is a switched power strip used to cut standby load, distinct from a heating control, efficient light source and EV charging unit. HOME-B4-S10 is a low-flow shower head and demand-side hot-water fixture, distinct from hot-water storage and underfloor-heating pipework. Each replacement has no more than three variant axes and describes generic, unmarked equipment rather than an IP element. Section 7 still reports five HOME use cases.)
+
+ 2 MET (The delta retains the four existing IDs and changes no shot ID, order or allocation. The document continues to report exactly 50 shots, 10 per theme, in TAX, JUL4, EARTH, CLEAN, HOME order.)
+
+ 3 MET (The four new rows use allowed ratios—4:3, 1:1, 3:4 and 2:3—and each states copy space. The revised HOME set has six distinct ratios, exceeding the minimum of three. The new descriptions expressly exclude people and markings where relevant: S01 has no people and a blank dial with no markings; S03 uses a blank switch/socket treatment; S08 has unmarked handles, no magnets, no display and no people; S10 has no people. None requires readable text, digits, brands, flags or a protected design.)
+
+ 4 MET (Each replacement states a nearest existing row or rows and explains the functional and conceptual distinction. The comparisons address the packet’s required appliance-family question explicitly for S01 and S08, and give plausible rule-based distinctions for S03 and S10. Each also contains a cliché note; supply-frequency language is appropriately labelled as producer judgement or avoided.)
+
+ 5 MET (All four replacements retain a QC rating with a numeric count and named reasons, a canary value of “no,” and a nameable subject. S01, S08 and S10 are medium with two named risks each; S03 is high with three; the unchanged S02 remains HOME’s other high-risk row. Section 7 therefore correctly reports two high-QC HOME rows, within the limit, and the overall canary set remains unchanged with no HOME selection.)
+
+ 6 MET (The replacement subjects and settings are mutually distinct: laundry drying in a utility-room alcove, standby-load control on a domestic floor, cold storage in a kitchen alcove, and a water-saving fixture on a bathroom wall. They also remain distinct from the six unchanged HOME subjects listed in the revised within-theme check. Sharing a broad domestic-energy purpose or an alcove setting does not create the same subject set or concept family.)
+
+findings:
+ FND-1 [Minor] “Changes in r2,” consequential-cells paragraph · project-specific instruction 1; RS-CORE-02 accuracy expectation · The paragraph says “HOME ratios and use cases still 7 and 5,” but the revised section 1 and section 7 correctly report six HOME ratios and five use cases after removal of the sole 21:9 HOME row. This is an internal numerical inconsistency in the revision note, although the operative totals and acceptance threshold are correct. · Change “still 7 and 5” to “now 6 and still 5.”
+
+ FND-2 [Note] Whole r1→r2 diff · DR-0192 revision scope; project-specific instruction 1 · Only HOME-B4-S01, S03, S08 and S10 change at shot-row level. The additional edits update revision metadata or derived summaries, totals, limitations and Output Report references necessitated by those four replacements; they do not alter any other shot concept. · No correction required beyond FND-1.
+
+verdict: PASS-WITH-MINORS
+
+rule-set feedback (optional): The packet says that only the four rows, the “Changes in r2” section and Output Report ticks may change, while a coherent revision necessarily also updates metadata and derived HOME summaries, ratios, QC totals and limitations. Future delta packets should expressly allow non-substantive metadata and consequential aggregate updates so that scope compliance is not textually ambiguous.
+=== END AUDIT ===
