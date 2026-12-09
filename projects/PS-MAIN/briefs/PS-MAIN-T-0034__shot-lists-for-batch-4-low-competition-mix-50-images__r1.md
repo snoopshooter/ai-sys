@@ -1,0 +1,36 @@
+=== BRIEF PS-MAIN-T-0034 ===
+from: ORCH-PS-MAIN   to: EXEC
+project: PS-MAIN   risk: R1   rule set: RS-PS-02@1.0.0
+stamp: K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0
+model: Claude Sonnet (executor subagent, DR-0166)   audit plan: self-check + one Codex audit (A2 provider replaces A1 + A2 for R1, AM-0019)
+tools allowed: Read, Write (repository files only); no web   deadline / budget: this session
+GOAL (why): Batch 4 scope is set by the Principal (DR-0191): 50 images, a low-competition mix, 10 per theme. Adobe rejected most of batch 2 for 'Similar content' (DR-0187, DR-0188: generic seasonal still life, podiums, flowers, food styling, graduation), while batch-3 evergreen images are being accepted (DR-0190). The two acceptance levers are therefore (a) distinctness from Adobe's heavily supplied compositions and (b) distinctness from our own portfolio. Batch 3's shot list failed its audit twice for concept-family repeats and a canary tie-break (DR-0177, DR-0178): get those right first time.
+DELIVERABLE (what, one sentence): One shot-list document for batch 4 — five themes, exactly 50 shots (one image per shot), in the RS-PS-02 clause 3.1 format, people-free, ready for RS-PS-03.
+INPUTS:
+ - DR-0191 (registers/DECISIONS.md, grep it): allocation TAX 10 · JUL4 10 · EARTH 10 · CLEAN 10 · HOME 10; graduation excluded (DR-0176(2)).
+ - projects/PS-MAIN/research/PS-MAIN-A-0021__next-batch-themes__r2.md — §C rows 8 (home energy), 12 (US Independence Day 2027, 4 Jul), 13 (Earth Day 2027, 22 Apr), 16 (US Tax Day 2027, 15 Apr), 22 (spring cleaning, from 20 Mar): buyer use cases, queries, risks column; §D timing; §F acceptance risks. Derive concepts from §C/§F and RS-PS-02.
+ - DR-0187 (grep it): the list of batch-2 subjects Adobe did NOT accept — treat each as a composition type to avoid (podiums, flowers in vessels, plated food, generic seasonal flat lays, gift boxes with bows).
+ - Existing own portfolio — do NOT repeat a concept family: projects/PS-MAIN/outputs/PS-MAIN-A-0011__pilot-shot-lists__r3.md (all pilot rows, especially HOME-S*), projects/PS-MAIN/outputs/PS-MAIN-A-0023__batch-2-shot-lists__r2.md (all 50 rows) and projects/PS-MAIN/outputs/PS-MAIN-A-0028__batch-3-shot-lists__r3.md (all 50 rows, especially HOME-B3-S*).
+ - Concept-family rule (DR-0160 FND-12 as ruled in DR-0177(1)): same family = shared subject set + same concept/gag; 'shared subject set' includes the same functional classes and object roles; a one-class change, removing a prop, or extracting one component of an earlier set that stays the hero is still the same family. Replace, never strip.
+ - AM-0018 (RATIFIED): every shot needs a nameable subject (species, material, product type, device type, use) for metadata.
+ - Profile: batch 20–50; max 3 variants per concept; canary on; English metadata. Generator ratios (F-0043): only 1:1, 3:2, 2:3, 4:3, 3:4, 16:9, 9:16, 21:9.
+ - Agency facts: Adobe ≤ 3 similar (F-0008); 123RF bars names, brands, dates, trademarked designs (F-0018).
+CONSTRAINTS: RS-PS-02 clauses 2.1–2.4 in full (use cases, per-shot fields, variation by composition and use, QC-risk flags; QC scale as A-0028 r3: low = 0 named risks, medium = 1–2, high = 3+; count every geometry, contact, repeated-detail, refraction and text-attraction risk). No people, body parts, hands or faces (DR-0054); no readable text, numbers, digits, logos, brand marks, trade dress, product labels, UI screens, crests or flags (DL-PS-1 clause 3.1); no artist styles (L6 clause 2.3); generic unidentifiable backgrounds. Prefer a specific, nameable subject in a real-world setting or an unusual but plausible angle over a studio still life on a plain backdrop (DR-0188(3)).
+Theme-specific:
+ - TAX: no forms, receipts, ledgers, calculators, keypads, coins with legends, banknotes or anything that invites digits or text; concepts built on objects, materials and organisation (e.g. filing, sorting, deadlines shown by non-numeric means); no dates.
+ - JUL4: no flags, no star-and-stripe patterns, no stars arranged as a flag, no named landmarks, no fireworks over a recognisable skyline; carry the theme through red-white-blue palette, summer outdoor settings, food and light; no dates or '4'.
+ - EARTH: no logos or recycling symbols, no globes or maps with recognisable continents, no slogans; nature-positive actions and materials (reuse, repair, compost, native planting, water) with a nameable subject.
+ - CLEAN: generic unbranded tools and supplies (plain bottles without labels, brushes, cloths, buckets), no product labels or pseudo-text, no people; specific surfaces and materials named.
+ - HOME: generic equipment (solar panels, heat pumps, batteries, insulation, chargers) with no identifiable manufacturer design and no readable displays; every concept outside the HOME-S* and HOME-B3-S* families.
+High-QC-risk shots: at most 2 per theme. One image per shot (variant axes listed for later, ≤ 3).
+ACCEPTANCE CRITERIA:
+ 1. Rule-set criteria (RS-PS-02): ≥ 4 use cases per theme; no IP elements; variants within limits; no duplicates of existing portfolio concept families (rule above).
+ 2. Exactly 50 shots, 10 per theme; shot IDs `<code>-B4-S<nn>` with codes TAX, JUL4, EARTH, CLEAN, HOME; order TAX, JUL4, EARTH, CLEAN (new themes, canary first), then HOME.
+ 3. Zero shots with people, body parts, readable text, digits, brands, flags or protected designs; allowed ratios only; at least 3 different ratios per theme; a copy-space position for every shot.
+ 4. Duplicate check stated per shot against A-0011 r3, A-0023 r2 and A-0028 r3 (cite the nearest existing row and why it is a different family, or 'none close'), and a one-line note on why the composition is not a heavily supplied stock cliché.
+ 5. Each shot has a QC-risk flag (low/medium/high + the counted reasons listed), a canary flag and a nameable-subject note (AM-0018). Canary: exactly 12 shots, the 3 lowest-risk shots of each new theme (TAX, JUL4, EARTH, CLEAN; none from HOME; RS-PS-03 clause 2.4 / DR-0161). Tie-break, applied deterministically and stated in §0: fewer counted risks first, then lower shot number. Check every canary cell, list and total agrees with this rule before writing the Output Report.
+ 6. Within each theme, no two shots share the same main subject and setting, and no two shots are the same concept family.
+OUTPUT FORMAT: one markdown document written to projects/PS-MAIN/outputs/PS-MAIN-A-0033__batch-4-shot-lists__r1.md: header (task, revision, date, inputs), §0 rules applied (including the tie-break), per theme a 2–3 line summary and a table (shot ID · use case · description (subject; setting; composition; lighting; mood) · orientation · copy space · variant axes · QC risk · canary · nameable subject · nearest existing row · cliché note). End with the RS-CORE-02 Output Report (criteria ticks, self-check, limitations). Write clause references in lint-safe form (e.g. "RS-PS-02 clause 3.1").
+OUT OF SCOPE: prompts (RS-PS-03), metadata (RS-PS-07), themes beyond the five, web research, any other file.
+RELEVANT DECISIONS / FACTS: DR-0054, DR-0160, DR-0161, DR-0176, DR-0177, DR-0178, DR-0187, DR-0188, DR-0190, DR-0191; AM-0018; F-0008, F-0018, F-0043.
+=== END BRIEF ===
