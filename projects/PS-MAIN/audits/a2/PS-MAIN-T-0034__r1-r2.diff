@@ -1,0 +1,106 @@
+--- projects/PS-MAIN/outputs/PS-MAIN-A-0033__batch-4-shot-lists__r1.md	2026-12-09 20:37:18
++++ projects/PS-MAIN/outputs/PS-MAIN-A-0033__batch-4-shot-lists__r2.md	2026-12-09 20:42:36
+@@ -1,16 +1,29 @@
+-# PS-MAIN-A-0033 — Batch 4 shot lists, five themes, 50 shots — r1
++# PS-MAIN-A-0033 — Batch 4 shot lists, five themes, 50 shots — r2
+ 
+ | field | value |
+ |---|---|
+-| artifact | PS-MAIN-A-0033 r1. Status: SUBMITTED, not accepted. Acceptance belongs to ORCH-PS-MAIN (L4 clause 8.1). |
++| artifact | PS-MAIN-A-0033 r2 (supersedes r1 once accepted). Status: SUBMITTED, not accepted. Acceptance belongs to ORCH-PS-MAIN (L4 clause 8.1). |
+ | task | PS-MAIN-T-0034 (RS-PS-02@1.0.0, risk R1) |
+-| revision | r1 |
++| revision | r2 (after A2 r1 FAIL, DR-0192; P-EXEC clause 5.1) |
+ | date | 2026-12-09 |
+ | produced by | EXEC (Claude Sonnet, executor subagent), task PS-MAIN-T-0034 |
+ | stamp | K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0 (+ ratified pending AM-0015..AM-0020 as listed in the load-set) |
+-| refs | BRIEF PS-MAIN-T-0034; DR-0054, DR-0160, DR-0161, DR-0176, DR-0177, DR-0178, DR-0187, DR-0188, DR-0190, DR-0191; AM-0018; F-0008, F-0018, F-0043; A-0021 r2 (section C rows 8, 12, 13, 16, 22; section D; section F); A-0011 r3; A-0023 r2; A-0028 r3 |
++| refs | BRIEF PS-MAIN-T-0034; AUDIT PS-MAIN-T-0034 A2 r1 (projects/PS-MAIN/audits/a2/PS-MAIN-T-0034__A2-audit__r1.md); A-0033 r1; DR-0192; DR-0054, DR-0160, DR-0161, DR-0176, DR-0177, DR-0178, DR-0187, DR-0188, DR-0190, DR-0191; AM-0018; F-0008, F-0018, F-0043; A-0021 r2 (section C rows 8, 12, 13, 16, 22; section D; section F); A-0011 r3; A-0023 r2; A-0028 r3 |
+ | inputs used | the brief; DR-0191 allocation (TAX 10, JUL4 10, EARTH 10, CLEAN 10, HOME 10; graduation excluded); A-0021 r2 sections C, D, F; all SUR, FARM, HOME, MOM, GRAD rows of A-0011 r3 (descriptions read, BG rows not); all 50 rows of A-0023 r2; all 50 rows of A-0028 r3; DR-0187 and DR-0188 subject lists; the project profile in the load-set |
+ 
++## Changes in r2 (A2 r1 FAIL, DR-0192; lines actually modified)
++
++Reason (DR-0192): HOME-B4-S03 repeated the solar-array family of FARM-S19 and HOME-S19 (FND-1) and HOME-B4-S10 the installed-insulation family of HOME-S10 and HOME-S07 (FND-2); HOME-B4-S01 and HOME-B4-S08 were also replaced on the Orchestrator's relevance call (FND-6). Each replacement keeps the shot ID and is a domestic home-energy subject outside every A-0011 r3, A-0023 r2 and A-0028 r3 family and outside the other HOME-B4 rows.
++
++| row | r1 → r2 |
++|---|---|
++| HOME-B4-S01 | micro-hydro water wheel → heat-pump tumble dryer in a utility room (ADV, 4:3; QC medium 2) |
++| HOME-B4-S03 | ground-mounted solar array from the rear → switched power strip for cutting standby power (SOC, 1:1; QC high 3) |
++| HOME-B4-S08 | retired heating-oil tank → energy-efficient fridge-freezer in a kitchen alcove (BLOG, 3:4; QC medium 2) |
++| HOME-B4-S10 | straw-bale wall section → low-flow shower head (WEB, 2:3; QC medium 2) |
++
++Consequential cells only: the HOME summary, the HOME check-within-theme paragraph, section 1 HOME ratios, section 7 totals (high 9, medium 41, unchanged counts; HOME ratios and use cases still 7 and 5), the limitations and the Output Report. TAX-B4-S01 and S02 are unchanged (FND-3 logged, AM-0020). The canary set is unchanged (12 rows; none from HOME).
++
+ ## 0. Rules applied to every shot
+ 
+ - **People-free (DR-0054).** No people, figures, faces, body parts, hands or gloves. Where a scene could invite people (path, jetty, bench), the frame stays empty and the intrusion is a named QC risk.
+@@ -35,7 +48,7 @@
+ | 2 | US Independence Day 2027 | JUL4 | 10 | 3:2, 16:9, 2:3, 4:3, 3:4, 1:1, 21:9, 9:16 | S01, S02, S03 |
+ | 3 | Earth Day 2027 | EARTH | 10 | 3:2, 1:1, 3:4, 4:3, 16:9, 2:3, 21:9 | S01, S02, S10 |
+ | 4 | Spring cleaning | CLEAN | 10 | 3:4, 3:2, 2:3, 4:3, 1:1, 16:9 | S03, S04, S05 |
+-| 5 | Home energy transition | HOME | 10 | 4:3, 3:2, 21:9, 1:1, 3:4, 2:3, 16:9 | none |
++| 5 | Home energy transition | HOME | 10 | 4:3, 3:2, 1:1, 3:4, 2:3, 16:9 | none |
+ 
+ Total 50 shots; 12 canary: TAX-B4-S01, TAX-B4-S03, TAX-B4-S04, JUL4-B4-S01, JUL4-B4-S02, JUL4-B4-S03, EARTH-B4-S01, EARTH-B4-S02, EARTH-B4-S10, CLEAN-B4-S03, CLEAN-B4-S04, CLEAN-B4-S05.
+ 
+@@ -119,29 +132,29 @@
+ 
+ ## 6. HOME — Home energy transition (evergreen; A-0021 r2 rank 8)
+ 
+-**Summary.** Ten home-energy concepts outside every HOME-S and HOME-B3-S family: micro-hydro, solar hot water, a ground array from the rear, solar path lights, a roof ventilator, solar shading, a green roof, a retired oil tank, a daylight tube and a straw-bale wall. No manufacturer designs, no readable displays. Timing: evergreen.
++**Summary.** Ten domestic home-energy concepts outside every HOME-S and HOME-B3-S family: a heat-pump dryer, solar hot water, a standby-saving power strip, solar path lights, a roof ventilator, solar shading, a green roof, an efficient fridge, a daylight tube and a low-flow shower head. No manufacturer designs, no readable displays. Timing: evergreen.
+ 
+ | shot ID | use case | description (subject; setting; composition; lighting; mood) | orientation | copy space | variant axes (≤ 3, later batches) | QC risk | canary | nameable subject (AM-0018) | nearest existing row | cliche note |
+ |---|---|---|---|---|---|---|---|---|---|---|
+-| HOME-B4-S01 | BLOG | A timber water wheel turning beside a stone cottage wall, water falling from its paddles into a narrow stream; no road, no landmark; side-on, wheel in the left two thirds; soft overcast light; heritage micro-hydro | 4:3 | right third (wall and stream) | viewpoint (side-on ↔ low three-quarter); scale (wheel and wall ↔ paddles close); flow (steady ↔ spate) | high (3) — paddle repeated geometry; water flow; wheel and axle contact | no | timber water wheel (micro-hydro) at a cottage | HOME-S16 (small wind turbine on a pole): different technology and setting | Micro-hydro is rarer in stock than solar and wind. |
++| HOME-B4-S01 | ADV | A plain white heat-pump tumble dryer standing closed in a bright utility room alcove, its door shut, one blank rotary dial and no markings, a bare tiled floor and a wicker basket out of focus beside it; no clothes, no people; eye-level three-quarter, dryer in the right two thirds; soft window light from the left; efficient laundry day | 4:3 | left third (utility wall) | viewpoint (eye-level three-quarter ↔ low front); scale (dryer and alcove ↔ door and dial close); room class (utility room ↔ kitchen alcove) | medium (2) — door glass reflection; text-attraction (dial and control panel) | no | heat-pump tumble dryer in a utility room | HOME-S14 (induction hob, cooking) and HOME-S20 (hot-water cylinder in a utility space): laundry drying is a different functional class from cooking and from hot-water storage, and the concept (a closed-loop heat-recovery appliance for drying clothes) differs from both; nothing in FARM-S* is an appliance | A closed plain dryer in a real alcove, not a laundry-basket flat lay; supply frequency not checked (producer judgement). |
+ | HOME-B4-S02 | PRES | A solar-thermal collector of parallel glass tubes on a pitched slate roof, tubes catching the sun, sky behind; roof edge only, no house shown; low three-quarter, collector in the right two thirds; hard sun; warm, practical | 3:2 | left third (sky) | viewpoint (low three-quarter ↔ along the roof); scale (collector ↔ tube ends close); light (hard ↔ soft haze) | high (3) — repeated detail (tubes); glass reflection; manifold geometry | no | evacuated-tube solar hot-water collector | HOME-S02 (house with black solar panels): different technology and hero; none else close | Solar hot water tubes are less supplied than photovoltaic roofs. |
+-| HOME-B4-S03 | WEB | A ground-mounted solar array on a steel frame seen from behind, grass growing beneath, a hedge at the field edge; overcast, no buildings; low angle, array in the upper right; matt grey light; steady | 21:9 | left half (grass and sky) | viewpoint (rear low ↔ high from a bank); scale (array ↔ rear frame close); light (overcast ↔ low sun) | medium (2) — repeated detail (panel grid); frame geometry | no | ground-mounted solar array seen from the rear frame | FARM-S19 (agrivoltaic crops under panels): different hero (frame from the rear, no crops); HOME-S19 flat-roof array | The rear of the array is less used than the sunlit face. |
++| HOME-B4-S03 | SOC | A plain white switched power strip with one blank rocker switch in the off position and a single lamp cable looped beside it, lying on an oak floor beside a skirting board; the socket slots are blank; low close angle, strip in the lower left; soft side light from a window; switching off standby power | 1:1 | upper right (bare floor and wall) | viewpoint (low close ↔ top-down); scale (strip and floor ↔ switch close); cable state (looped ↔ coiled) | high (3) — repeated detail (socket slots); cable loop and floor contact; text-attraction (rating plate and switch) | no | switched power strip for cutting standby power | HOME-B3-S03 (smart thermostat, a heating control) and HOME-S13 (LED bulb on a cord, lighting): a power strip is electrical distribution used to cut standby load, a different functional class and a different concept from heating control or efficient lighting; HOME-B3-S02 (EV charger) is a wall unit, not a socket accessory; no FARM-S* row is close | Plain power strips are shown in office stock; here it is a floor-level domestic standby-saving subject (producer judgement). |
+ | HOME-B4-S04 | SOC | Three small solar garden path lights with plain frosted caps along a gravel path at dusk, soft glow, lawn blurred; low angle, lights receding to the right; deep blue dusk with warm light; welcoming | 1:1 | upper left (dusk lawn) | viewpoint (low ↔ eye-level); scale (three ↔ one close); light (dusk ↔ night) | medium (2) — glow; repeated detail (stakes) | no | solar garden path lights on gravel | HOME-S17 (plug-in balcony panel): different product and setting | Path lights are consumer garden goods, not a roof-panel image. |
+ | HOME-B4-S05 | ADV | A rotating turbine roof ventilator on a corrugated grey metal shed roof, sky behind, no building shown; low three-quarter, ventilator in the left third; bright sky; passive airflow, efficiency | 3:4 | right half (sky) | viewpoint (low three-quarter ↔ side); scale (ventilator ↔ fins close); light (bright ↔ cloud) | medium (2) — fin geometry; repeated detail (corrugation) | no | turbine roof ventilator on a metal roof | HOME-B3-S07 (heat-recovery ventilation unit): different passive device and setting | Roof turbine vents are rare as stock. |
+ | HOME-B4-S06 | BLOG | External timber slat shading in front of a glazed south facade, long slat shadows falling across a pale floor behind; no people; eye-level close, slats filling the frame; low sun; cool summer comfort | 2:3 | left third (blurred wall) | viewpoint (eye-level ↔ low looking up); scale (slats ↔ gap close); light (low sun ↔ high sun) | medium (2) — repeated detail (slats); glass reflection | no | external timber slat sun-shading on glazing | HOME-S09 (low winter sun through a window): different concept (summer shading) and object | Solar shading is rare in stock. |
+ | HOME-B4-S07 | WEB | A sedum green roof on a garden outbuilding, with thick mats of succulent sedum, a clean metal edge trim and sky; low three-quarter, roof in the lower half; soft morning light; cooling, biodiverse | 16:9 | upper half (sky) | viewpoint (low three-quarter ↔ top-down); scale (roof ↔ plants close); season (flowering ↔ green) | medium (2) — repeated detail (sedum); roof edge geometry | no | sedum green roof on an outbuilding | none close | Green roofs are uncommon on domestic outbuildings in stock. |
+-| HOME-B4-S08 | BLOG | A rusted domestic heating-oil tank on a brick plinth overgrown with grass, a copper feed pipe running into a stone wall, no markings; eye-level three-quarter, tank in the left third; soft overcast light; the old system being retired | 4:3 | right half (stone wall) | viewpoint (eye-level three-quarter ↔ low front); scale (tank ↔ pipe close); condition (rusted ↔ painted) | medium (2) — pipe and valve contact; text-attraction (tank plate) | no | disused heating-oil tank on a plinth | none close | Documentary, rare in stock. |
++| HOME-B4-S08 | BLOG | A plain white fridge-freezer standing closed in a kitchen alcove, handles unmarked, no magnets, no panel display, a wooden worktop at its side; no food, no people; eye-level front, fridge in the left two thirds; soft overcast window light; efficient everyday appliance | 3:4 | right third (kitchen wall) | viewpoint (eye-level front ↔ low three-quarter); scale (fridge and alcove ↔ handle and door seam close); room class (kitchen ↔ pantry) | medium (2) — glossy surface reflection; text-attraction (door panel) | no | energy-efficient fridge-freezer in a kitchen alcove | HOME-S14 (induction hob, a cooking appliance in a kitchen): cold storage is a different functional class from cooking, and the concept (low standing load of an efficient appliance) differs from electrified cooking; no FARM-S* row is an appliance | A closed plain fridge in a kitchen is documentary; supply frequency not checked (producer judgement). |
+ | HOME-B4-S09 | PRES | A round light-tube diffuser in a dark hallway ceiling, daylight spreading as a soft glow over pale walls; eye-level looking up, diffuser in the upper centre; soft daylight; bright, efficient | 2:3 | lower third (hall wall) | viewpoint (looking up ↔ side); scale (diffuser ↔ ceiling and walls); light (bright ↔ dim) | medium (2) — glow and diffusion; ceiling interface geometry | no | daylight tube skylight in a hallway | HOME-S09 (winter sun through a window): different device and concept | Daylighting devices are rare in stock. |
+-| HOME-B4-S10 | ADV | A straw-bale wall section with a lime-render edge and a timber post at a building site, no people, no tools; eye-level three-quarter, wall in the left two thirds; soft overcast light; natural, low-carbon build | 3:4 | right third (blurred site) | viewpoint (eye-level three-quarter ↔ low front); scale (wall ↔ bale close); finish (bare ↔ rendered) | medium (2) — repeated detail (bales); render edge contact | no | straw-bale wall with lime render | HOME-B3-S08 (insulation material samples) and HOME-S07: different hero (building-wall, not samples) | Straw-bale building is a niche, documentary subject. |
++| HOME-B4-S10 | WEB | A plain chrome low-flow shower head mounted on a pale painted wall, a fine even spray of water falling to the lower edge of the frame; no cubicle, no tiles, no people; low upward angle, shower head in the upper left; soft cool bathroom light; saving hot water | 2:3 | lower right (blurred wall) | viewpoint (low upward ↔ side-on); scale (head and spray ↔ nozzle close); spray state (fine ↔ wide) | medium (2) — water spray detail; chrome reflection | no | low-flow chrome shower head | HOME-S20 (hot-water cylinder) and HOME-S08 (underfloor heating pipes): the shower head is the point of hot-water use, a plumbing fixture and demand-side concept, a different functional class from hot-water storage or heating pipework; no FARM-S* row (irrigation, hydroponic water) is a domestic fixture | Shower heads appear in bathroom stock, usually with a cubicle and a person; here the fixture alone saves-water concept (producer judgement). |
+ 
+-**Check within theme (criterion 6).** Main subject per shot: S01 timber water wheel (micro-hydro) at a cottage; S02 evacuated-tube solar hot-water collector; S03 ground-mounted solar array seen from the rear frame; S04 solar garden path lights on gravel; S05 turbine roof ventilator on a metal roof; S06 external timber slat sun-shading on glazing; S07 sedum green roof on an outbuilding; S08 disused heating-oil tank on a plinth; S09 daylight tube skylight in a hallway; S10 straw-bale wall with lime render. No two shots share a main subject and setting, and no two share a concept family.
++**Check within theme (criterion 6).** Main subject per shot: S01 heat-pump tumble dryer in a utility room; S02 evacuated-tube solar hot-water collector; S03 switched power strip for cutting standby power; S04 solar garden path lights on gravel; S05 turbine roof ventilator on a metal roof; S06 external timber slat sun-shading on glazing; S07 sedum green roof on an outbuilding; S08 energy-efficient fridge-freezer in a kitchen alcove; S09 daylight tube skylight in a hallway; S10 low-flow chrome shower head. No two shots share a main subject and setting, and no two share a concept family.
+ 
+ ## 7. Batch totals
+ 
+ - Shots: 50 (10 per theme). IDs follow `<code>-B4-S<nn>`; order TAX, JUL4, EARTH, CLEAN, HOME.
+ - Canary: 12 (TAX-B4-S01, TAX-B4-S03, TAX-B4-S04, JUL4-B4-S01, JUL4-B4-S02, JUL4-B4-S03, EARTH-B4-S01, EARTH-B4-S02, EARTH-B4-S10, CLEAN-B4-S03, CLEAN-B4-S04, CLEAN-B4-S05); none from HOME.
+-- QC risk: high 9 (TAX-B4-S02, TAX-B4-S09, JUL4-B4-S06, JUL4-B4-S08, EARTH-B4-S05, CLEAN-B4-S01, CLEAN-B4-S02, HOME-B4-S01, HOME-B4-S02); medium 41; low 0. High per theme: TAX 2, JUL4 2, EARTH 1, CLEAN 2, HOME 2 (limit 2).
+-- Ratios per theme (distinct): TAX 6, JUL4 8, EARTH 7, CLEAN 6, HOME 7 (minimum 3).
++- QC risk: high 9 (TAX-B4-S02, TAX-B4-S09, JUL4-B4-S06, JUL4-B4-S08, EARTH-B4-S05, CLEAN-B4-S01, CLEAN-B4-S02, HOME-B4-S02, HOME-B4-S03); medium 41; low 0. High per theme: TAX 2, JUL4 2, EARTH 1, CLEAN 2, HOME 2 (limit 2).
++- Ratios per theme (distinct): TAX 6, JUL4 8, EARTH 7, CLEAN 6, HOME 6 (minimum 3).
+ - Use cases per theme (distinct): TAX 5, JUL4 4, EARTH 5, CLEAN 5, HOME 5 (minimum 4).
+ 
+ ---
+@@ -149,9 +162,9 @@
+ ## 8. Output Report (RS-CORE-02 clause 4)
+ 
+ ```
+-=== OUTPUT PS-MAIN-T-0034 r1 ===
++=== OUTPUT PS-MAIN-T-0034 r2 ===
+ stamp: K@1.0.0 DC-PS@1.0.0 L3@1.0.0 L4@1.1.0 L6@1.1.0 DL-PS-1@1.1.0 P-EXEC@1.0.0 RS-CORE-02@1.0.0 RS-PS-02@1.0.0
+-deliverable: projects/PS-MAIN/outputs/PS-MAIN-A-0033__batch-4-shot-lists__r1.md (50 shots, one image per shot)
++deliverable: projects/PS-MAIN/outputs/PS-MAIN-A-0033__batch-4-shot-lists__r2.md (50 shots, one image per shot)
+ criteria:
+  1 ✓ RS-PS-02 criteria: at least 4 use cases per theme (section 7); no IP elements (section 0, each row blank or unmarked); at most 3 variant axes per row; no duplicate of an existing concept family (nearest-row column, section 0 test)
+  2 ✓ exactly 50 shots, 10 per theme; IDs <code>-B4-S<nn>; order TAX, JUL4, EARTH, CLEAN, HOME (section 1)
+@@ -165,8 +178,8 @@
+ known limitations:
+  - Duplicate checks were made by reading row descriptions of A-0011 r3, A-0023 r2 and A-0028 r3; no generated image was seen, so visual similarity and Adobe's real supply are untested; the Adobe-cliche notes are my judgement, not data.
+  - Per-image Adobe acceptance results were not available (DR-0191(2)); distinctness rests on the DR-0187 subject list.
+- - Several rows are close to a family boundary and may be challenged: TAX-B4-S02 and TAX-B4-S01 (record storage vs BTS-B3-S06 folders), JUL4-B4-S01 vs FATH-B2-S08 (fire), HOME-B4-S03 vs FARM-S19 and HOME-S19 (solar array), EARTH-B4-S05 vs FARM-S06/S20 (seedlings), HOME-B4-S10 vs HOME-B3-S08 (natural insulation). Each cites why it differs.
+- - HOME-B4-S01 (micro-hydro water wheel), S08 (oil tank) and S10 (straw-bale wall) are at the edge of the brief's equipment list (solar panels, heat pumps, batteries, insulation, chargers); they follow A-0021 r2 row 8 only loosely. This is a relevance judgement for the Orchestrator.
++ - Rows close to a family boundary: TAX-B4-S01 and S02 vs BTS-B3-S06 (A2 FND-3, logged, kept under AM-0020); JUL4-B4-S01 and EARTH-B4-S05 were cleared by the audit (FND-4, FND-5; keep the cold-frame structure dominant at prompt stage). The four HOME rows replaced in r2 were checked against every HOME-S*, HOME-B3-S* and FARM-S* row; HOME-B4-S01 and S08 are appliances in laundry and cold-storage classes, which I judge different from the cooking class of HOME-S14, but an auditor may read appliances as one class.
++ - Supply-frequency statements in the cliche notes are producer judgement, not researched facts (A2 FND-7).
+  - Canary selection is rule-driven: in every canary theme many rows tie at two counted risks, so the lower-number tie-break decides; the chosen canaries are not necessarily the most representative.
+  - The risk counts are my own tally under the A-0028 r3 scale; reflection, glow and fine-detail risks may be judged higher by an auditor.
+  - Several subjects depend on fine detail rendering correctly (sparklers, glass tubes, tiles, straw, grids) and carry medium or high flags; a printed mark on a blank object is a discard at curation.
