@@ -1,0 +1,1 @@
+asset_id,file_name,shot_id,variant,image_index,pilot,prompt_sent,negative_prompt_sent,parameters,tool,model,model_version,aspect_ratio,image_size_requested,settings_sent,width,height,mp,mime,detected_format,bytes,sha256,seed,datetime_utc,run_id,manifest_id,cost_estimate_usd,prompt_tokens,candidates_tokens,thoughts_tokens,drive_file_id,post_processing,notes
